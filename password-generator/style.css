@@ -35,9 +35,12 @@ body {
   font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
   min-height: 100vh;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
   padding: 24px 16px;
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
+  padding-left: max(16px, env(safe-area-inset-left));
+  padding-right: max(16px, env(safe-area-inset-right));
   background-image:
     radial-gradient(ellipse at 20% 0%, rgba(108, 99, 255, 0.12) 0%, transparent 60%),
     radial-gradient(ellipse at 80% 100%, rgba(57, 217, 138, 0.07) 0%, transparent 60%);
@@ -152,16 +155,21 @@ header p {
   color: var(--text-muted);
   cursor: pointer;
   padding: 8px;
+  min-width: 44px;
+  min-height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
+  touch-action: manipulation;
   transition: color var(--transition), border-color var(--transition), background var(--transition);
 }
 
-.icon-btn:hover {
-  color: var(--accent);
-  border-color: var(--accent);
-  background: var(--accent-glow);
+@media (hover: hover) {
+  .icon-btn:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: var(--accent-glow);
+  }
 }
 
 /* ── Strength bar ── */
@@ -319,14 +327,17 @@ header p {
   padding: 10px 4px;
   cursor: pointer;
   border-radius: var(--radius-sm);
+  -webkit-tap-highlight-color: transparent;
   transition: background var(--transition);
 }
 
-.toggle-row:hover {
-  background: var(--surface-2);
-  padding-left: 8px;
-  padding-right: 8px;
-  margin: 0 -4px;
+@media (hover: hover) {
+  .toggle-row:hover {
+    background: var(--surface-2);
+    padding-left: 8px;
+    padding-right: 8px;
+    margin: 0 -4px;
+  }
 }
 
 .toggle-info {
@@ -432,7 +443,7 @@ header p {
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   color: var(--text);
-  font-size: 0.9rem;
+  font-size: 16px; /* prevents auto-zoom on iOS/Android */
   padding: 6px 10px;
   text-align: center;
   outline: none;
@@ -451,15 +462,19 @@ header p {
   font-size: 0.85rem;
   font-weight: 500;
   padding: 6px 14px;
+  min-height: 36px;
   cursor: pointer;
+  touch-action: manipulation;
   transition: background var(--transition), border-color var(--transition), color var(--transition);
   white-space: nowrap;
 }
 
-.secondary-btn:hover {
-  background: var(--accent-glow);
-  border-color: var(--accent);
-  color: var(--accent);
+@media (hover: hover) {
+  .secondary-btn:hover {
+    background: var(--accent-glow);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
 }
 
 .batch-output {
@@ -655,9 +670,12 @@ header p {
   color: var(--text-dim);
   cursor: pointer;
   padding: 5px;
+  min-width: 36px;
+  min-height: 36px;
   display: flex;
   align-items: center;
   justify-content: center;
+  touch-action: manipulation;
   transition: color var(--transition), border-color var(--transition), background var(--transition);
 }
 
@@ -678,7 +696,7 @@ header p {
   border: 1px solid var(--accent);
   border-radius: 4px;
   color: var(--text);
-  font-size: 0.82rem;
+  font-size: 16px; /* prevents auto-zoom on iOS/Android */
   font-weight: 600;
   padding: 1px 6px;
   outline: none;
@@ -712,6 +730,8 @@ header p {
   cursor: pointer;
   letter-spacing: 0.01em;
   box-shadow: 0 4px 20px var(--accent-glow);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   transition: opacity var(--transition), transform var(--transition), box-shadow var(--transition);
 }
 
@@ -777,7 +797,33 @@ footer code {
 }
 
 /* ── Responsive ── */
-@media (max-width: 400px) {
+@media (max-width: 480px) {
+  body { padding-top: 16px; }
+
+  .app { gap: 12px; }
+
+  .logo { width: 44px; height: 44px; border-radius: 13px; }
+  header h1 { font-size: 1.3rem; }
+
+  .card { padding: 16px; }
+
   .password-output { font-size: 0.88rem; }
-  .generate-btn { font-size: 0.95rem; }
+
+  /* Shrink batch/saved scroll areas so they don't eat the whole screen */
+  .batch-output,
+  .saved-output { max-height: 180px; }
+
+  /* Stack batch controls vertically on very small screens */
+  .batch-header { flex-wrap: wrap; gap: 8px; }
+
+  .generate-btn { font-size: 0.95rem; padding: 14px; }
+
+  /* Wider touch area on toggle rows */
+  .toggle-row { padding-top: 12px; padding-bottom: 12px; }
+}
+
+@media (max-width: 360px) {
+  .password-output { font-size: 0.8rem; }
+  .batch-input { width: 48px; }
+  .saved-pw { font-size: 0.72rem; }
 }
