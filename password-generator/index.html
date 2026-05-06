@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Secure Password Generator</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="logo">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M16 2C12.134 2 9 5.134 9 9v3H7a2 2 0 00-2 2v14a2 2 0 002 2h18a2 2 0 002-2V14a2 2 0 00-2-2h-2V9c0-3.866-3.134-7-7-7zm0 2c2.761 0 5 2.239 5 5v3H11V9c0-2.761 2.239-5 5-5zm0 12a3 3 0 110 6 3 3 0 010-6z" fill="currentColor"/>
+        </svg>
+      </div>
+      <h1>Password Generator</h1>
+      <p>Generate cryptographically secure passwords</p>
+    </header>
+
+    <main>
+      <div class="card password-display-card">
+        <div class="password-output-wrapper">
+          <div id="password-output" class="password-output" aria-label="Generated password" aria-live="polite">
+            Click generate to create a password
+          </div>
+          <button id="copy-btn" class="icon-btn" title="Copy password" aria-label="Copy password">
+            <svg id="copy-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+              <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
+            </svg>
+            <svg id="check-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:none">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="strength-bar-section">
+          <div class="strength-label">
+            <span>Strength</span>
+            <span id="strength-text" class="strength-text">—</span>
+          </div>
+          <div class="strength-bar" role="progressbar" aria-label="Password strength" aria-valuenow="0" aria-valuemin="0" aria-valuemax="4">
+            <div id="strength-fill" class="strength-fill"></div>
+          </div>
+        </div>
+
+        <div class="entropy-info">
+          <span>Entropy: <strong id="entropy-value">—</strong></span>
+          <span>Pool size: <strong id="pool-size">—</strong></span>
+        </div>
+      </div>
+
+      <div class="card settings-card">
+        <div class="setting-row">
+          <div class="setting-label">
+            <label for="length-slider">Length</label>
+            <span id="length-value" class="setting-value">16</span>
+          </div>
+          <input
+            type="range"
+            id="length-slider"
+            min="4"
+            max="128"
+            value="16"
+            class="slider"
+            aria-label="Password length"
+          />
+          <div class="slider-labels">
+            <span>4</span>
+            <span>128</span>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="toggles">
+          <label class="toggle-row">
+            <div class="toggle-info">
+              <span class="toggle-name">Uppercase</span>
+              <span class="toggle-example">A–Z</span>
+            </div>
+            <div class="toggle-switch">
+              <input type="checkbox" id="opt-upper" checked aria-label="Include uppercase letters" />
+              <span class="toggle-thumb"></span>
+            </div>
+          </label>
+
+          <label class="toggle-row">
+            <div class="toggle-info">
+              <span class="toggle-name">Lowercase</span>
+              <span class="toggle-example">a–z</span>
+            </div>
+            <div class="toggle-switch">
+              <input type="checkbox" id="opt-lower" checked aria-label="Include lowercase letters" />
+              <span class="toggle-thumb"></span>
+            </div>
+          </label>
+
+          <label class="toggle-row">
+            <div class="toggle-info">
+              <span class="toggle-name">Numbers</span>
+              <span class="toggle-example">0–9</span>
+            </div>
+            <div class="toggle-switch">
+              <input type="checkbox" id="opt-digits" checked aria-label="Include numbers" />
+              <span class="toggle-thumb"></span>
+            </div>
+          </label>
+
+          <label class="toggle-row">
+            <div class="toggle-info">
+              <span class="toggle-name">Symbols</span>
+              <span class="toggle-example">!@#$%^&*</span>
+            </div>
+            <div class="toggle-switch">
+              <input type="checkbox" id="opt-symbols" checked aria-label="Include symbols" />
+              <span class="toggle-thumb"></span>
+            </div>
+          </label>
+
+          <label class="toggle-row">
+            <div class="toggle-info">
+              <span class="toggle-name">Exclude ambiguous</span>
+              <span class="toggle-example">0O1lI</span>
+            </div>
+            <div class="toggle-switch">
+              <input type="checkbox" id="opt-no-ambiguous" aria-label="Exclude ambiguous characters" />
+              <span class="toggle-thumb"></span>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div class="card batch-card">
+        <div class="batch-header">
+          <h2>Batch Generate</h2>
+          <div class="batch-controls">
+            <label for="batch-count" class="sr-only">Number of passwords</label>
+            <input type="number" id="batch-count" min="1" max="20" value="5" class="batch-input" aria-label="Number of passwords to generate" />
+            <button id="batch-btn" class="secondary-btn">Generate list</button>
+          </div>
+        </div>
+        <div id="batch-output" class="batch-output" aria-live="polite"></div>
+      </div>
+
+      <button id="generate-btn" class="generate-btn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="23 4 23 10 17 10"/>
+          <path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/>
+        </svg>
+        Generate Password
+      </button>
+    </main>
+
+    <footer>
+      <p>Uses <code>crypto.getRandomValues()</code> — no passwords are stored or transmitted.</p>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
