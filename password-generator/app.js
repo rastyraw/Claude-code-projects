@@ -25,9 +25,13 @@ const optDigits       = document.getElementById('opt-digits');
 const optSymbols      = document.getElementById('opt-symbols');
 const optNoAmbiguous  = document.getElementById('opt-no-ambiguous');
 const generateBtn     = document.getElementById('generate-btn');
+const saveBtn         = document.getElementById('save-btn');
 const batchBtn        = document.getElementById('batch-btn');
 const batchCount      = document.getElementById('batch-count');
 const batchOutput     = document.getElementById('batch-output');
+const savedOutput     = document.getElementById('saved-output');
+const savedCount      = document.getElementById('saved-count');
+const clearAllBtn     = document.getElementById('clear-all-btn');
 const toast           = document.getElementById('toast');
 
 let toastTimer = null;
@@ -198,6 +202,127 @@ function generateBatch() {
   }
 }
 
+// ── Saved passwords (localStorage) ──
+
+const STORAGE_KEY = 'pwgen_saved';
+
+function loadSaved() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+  catch { return []; }
+}
+
+function persistSaved(list) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+}
+
+function renderSaved() {
+  const list = loadSaved();
+  savedCount.textContent = list.length;
+  clearAllBtn.style.display = list.length ? '' : 'none';
+  savedOutput.innerHTML = '';
+
+  if (!list.length) {
+    const empty = document.createElement('p');
+    empty.className = 'saved-empty';
+    empty.textContent = 'No saved passwords yet.';
+    savedOutput.appendChild(empty);
+    return;
+  }
+
+  list.forEach(({ id, password, label, savedAt }) => {
+    const item = document.createElement('div');
+    item.className = 'saved-item';
+    item.dataset.id = id;
+
+    const meta = document.createElement('div');
+    meta.className = 'saved-meta';
+
+    const labelEl = document.createElement('span');
+    labelEl.className = 'saved-label';
+    labelEl.textContent = label || 'Untitled';
+    labelEl.title = 'Click to rename';
+    labelEl.setAttribute('role', 'button');
+    labelEl.setAttribute('tabindex', '0');
+    labelEl.addEventListener('click', () => startRename(id, labelEl));
+    labelEl.addEventListener('keydown', e => { if (e.key === 'Enter') startRename(id, labelEl); });
+
+    const dateEl = document.createElement('span');
+    dateEl.className = 'saved-date';
+    dateEl.textContent = new Date(savedAt).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' });
+
+    meta.append(labelEl, dateEl);
+
+    const pwEl = document.createElement('span');
+    pwEl.className = 'saved-pw';
+    pwEl.textContent = password;
+
+    const actions = document.createElement('div');
+    actions.className = 'saved-actions';
+
+    const copyBtn2 = document.createElement('button');
+    copyBtn2.className = 'icon-btn-sm';
+    copyBtn2.title = 'Copy';
+    copyBtn2.setAttribute('aria-label', 'Copy saved password');
+    copyBtn2.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>`;
+    copyBtn2.addEventListener('click', async () => {
+      const ok = await copyToClipboard(password);
+      if (ok) showToast('Copied!');
+    });
+
+    const delBtn = document.createElement('button');
+    delBtn.className = 'icon-btn-sm danger';
+    delBtn.title = 'Delete';
+    delBtn.setAttribute('aria-label', 'Delete saved password');
+    delBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>`;
+    delBtn.addEventListener('click', () => {
+      item.classList.add('removing');
+      item.addEventListener('animationend', () => {
+        const updated = loadSaved().filter(e => e.id !== id);
+        persistSaved(updated);
+        renderSaved();
+      }, { once: true });
+    });
+
+    actions.append(copyBtn2, delBtn);
+    item.append(meta, pwEl, actions);
+    savedOutput.appendChild(item);
+  });
+}
+
+function startRename(id, labelEl) {
+  const input = document.createElement('input');
+  input.className = 'rename-input';
+  input.value = labelEl.textContent === 'Untitled' ? '' : labelEl.textContent;
+  input.placeholder = 'Enter label…';
+  input.maxLength = 40;
+  labelEl.replaceWith(input);
+  input.focus();
+
+  function commit() {
+    const list = loadSaved();
+    const entry = list.find(e => e.id === id);
+    if (entry) { entry.label = input.value.trim() || ''; persistSaved(list); }
+    renderSaved();
+  }
+
+  input.addEventListener('blur', commit);
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); input.blur(); }
+    if (e.key === 'Escape') { input.removeEventListener('blur', commit); renderSaved(); }
+  });
+}
+
+function saveCurrentPassword() {
+  if (!currentPassword) return;
+  const list = loadSaved();
+  list.unshift({ id: Date.now().toString(36) + Math.random().toString(36).slice(2), password: currentPassword, label: '', savedAt: Date.now() });
+  persistSaved(list);
+  renderSaved();
+  showToast('Password saved!');
+  saveBtn.classList.add('saved-flash');
+  saveBtn.addEventListener('animationend', () => saveBtn.classList.remove('saved-flash'), { once: true });
+}
+
 // ── Event listeners ──
 
 generateBtn.addEventListener('click', generate);
@@ -217,7 +342,14 @@ lengthSlider.addEventListener('input', () => {
   el.addEventListener('change', () => { if (currentPassword) generate(); });
 });
 
+saveBtn.addEventListener('click', saveCurrentPassword);
 batchBtn.addEventListener('click', generateBatch);
+clearAllBtn.addEventListener('click', () => {
+  if (!loadSaved().length) return;
+  persistSaved([]);
+  renderSaved();
+  showToast('All saved passwords cleared');
+});
 
 // Keyboard shortcut: Space / Enter on body triggers generate
 document.addEventListener('keydown', e => {
@@ -232,3 +364,4 @@ document.addEventListener('keydown', e => {
 
 // ── Init ──
 generate();
+renderSaved();

@@ -33,6 +33,11 @@
               <polyline points="20 6 9 17 4 12"/>
             </svg>
           </button>
+          <button id="save-btn" class="icon-btn" title="Save password" aria-label="Save password">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/>
+            </svg>
+          </button>
         </div>
 
         <div class="strength-bar-section">
@@ -144,6 +149,15 @@
         <div id="batch-output" class="batch-output" aria-live="polite"></div>
       </div>
 
+      <div class="card saved-card">
+        <div class="saved-header">
+          <h2>Saved Passwords</h2>
+          <span id="saved-count" class="saved-count">0</span>
+          <button id="clear-all-btn" class="secondary-btn danger-btn" aria-label="Clear all saved passwords">Clear all</button>
+        </div>
+        <div id="saved-output" class="saved-output" aria-live="polite"></div>
+      </div>
+
       <button id="generate-btn" class="generate-btn">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <polyline points="23 4 23 10 17 10"/>
@@ -154,7 +168,7 @@
     </main>
 
     <footer>
-      <p>Uses <code>crypto.getRandomValues()</code> — no passwords are stored or transmitted.</p>
+      <p>Uses <code>crypto.getRandomValues()</code> — saved passwords are stored only in your browser's <code>localStorage</code>.</p>
     </footer>
   </div>
 
