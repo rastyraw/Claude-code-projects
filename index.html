@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Secure Password Generator</title>
+  <style>
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg: #0f1117;
+  --surface: #1a1d27;
+  --surface-2: #22263a;
+  --border: #2e3350;
+  --accent: #6c63ff;
+  --accent-glow: rgba(108, 99, 255, 0.25);
+  --text: #e8eaf6;
+  --text-muted: #8b92b8;
+  --text-dim: #535873;
+  --danger: #ff5370;
+  --warning: #ffb800;
+  --good: #39d98a;
+  --great: #6c63ff;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  --transition: 0.2s ease;
+}
+
+html { font-size: 16px; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 16px;
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
+  padding-left: max(16px, env(safe-area-inset-left));
+  padding-right: max(16px, env(safe-area-inset-right));
+  background-image:
+    radial-gradient(ellipse at 20% 0%, rgba(108, 99, 255, 0.12) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 100%, rgba(57, 217, 138, 0.07) 0%, transparent 60%);
+}
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0;
+  margin: -1px; overflow: hidden; clip: rect(0,0,0,0);
+  white-space: nowrap; border-width: 0;
+}
+
+.app { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 16px; }
+
+header {
+  text-align: center; padding: 8px 0 4px;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+}
+
+.logo {
+  width: 52px; height: 52px;
+  background: linear-gradient(135deg, var(--accent), #9b5de5);
+  border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  color: #fff; box-shadow: 0 4px 20px var(--accent-glow); margin-bottom: 4px;
+}
+
+header h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; }
+header p  { font-size: 0.85rem; color: var(--text-muted); }
+
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow);
+}
+
+.password-display-card { display: flex; flex-direction: column; gap: 16px; }
+
+.password-output-wrapper {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 14px 16px; min-height: 58px;
+}
+
+.password-output {
+  flex: 1; font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+  font-size: 1rem; letter-spacing: 0.04em; color: var(--text);
+  word-break: break-all; line-height: 1.4; transition: color var(--transition); min-height: 1.4em;
+}
+
+.password-output.placeholder {
+  color: var(--text-dim); font-family: inherit; font-size: 0.9rem; letter-spacing: normal;
+}
+
+.icon-btn {
+  flex-shrink: 0; background: transparent; border: 1px solid var(--border);
+  border-radius: var(--radius-sm); color: var(--text-muted); cursor: pointer;
+  padding: 8px; min-width: 44px; min-height: 44px;
+  display: flex; align-items: center; justify-content: center;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  transition: color var(--transition), border-color var(--transition), background var(--transition);
+}
+
+@media (hover: hover) {
+  .icon-btn:hover { color: var(--accent); border-color: var(--accent); background: var(--accent-glow); }
+}
+
+.strength-bar-section { display: flex; flex-direction: column; gap: 8px; }
+.strength-label { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-muted); }
+.strength-text { font-weight: 600; transition: color var(--transition); }
+.strength-bar { height: 6px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+.strength-fill { height: 100%; width: 0%; border-radius: 99px; transition: width 0.4s ease, background-color 0.4s ease; background: var(--text-dim); }
+
+.strength-fill[data-level="1"] { width: 25%; background: var(--danger); }
+.strength-fill[data-level="2"] { width: 50%; background: var(--warning); }
+.strength-fill[data-level="3"] { width: 75%; background: var(--good); }
+.strength-fill[data-level="4"] { width: 100%; background: var(--great); }
+.strength-text[data-level="1"] { color: var(--danger); }
+.strength-text[data-level="2"] { color: var(--warning); }
+.strength-text[data-level="3"] { color: var(--good); }
+.strength-text[data-level="4"] { color: var(--great); }
+
+.entropy-info {
+  display: flex; justify-content: space-between; font-size: 0.75rem;
+  color: var(--text-dim); padding-top: 4px; border-top: 1px solid var(--border);
+}
+.entropy-info strong { color: var(--text-muted); font-weight: 500; }
+
+.settings-card { display: flex; flex-direction: column; gap: 16px; }
+.setting-row { display: flex; flex-direction: column; gap: 10px; }
+.setting-label { display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; font-weight: 500; }
+.setting-value { font-family: 'Cascadia Code', monospace; font-size: 0.95rem; font-weight: 700; color: var(--accent); min-width: 2.5ch; text-align: right; }
+
+.slider {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: 6px; background: var(--surface-2); border-radius: 99px; outline: none; cursor: pointer;
+}
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 28px; height: 28px; border-radius: 50%; background: var(--accent); cursor: pointer;
+  box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--accent);
+}
+.slider::-moz-range-thumb {
+  width: 28px; height: 28px; border-radius: 50%; background: var(--accent);
+  cursor: pointer; border: none; box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--accent);
+}
+
+.slider-labels { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-dim); }
+.divider { height: 1px; background: var(--border); margin: 0 -4px; }
+.toggles { display: flex; flex-direction: column; gap: 2px; }
+
+.toggle-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 4px; cursor: pointer; border-radius: var(--radius-sm);
+  -webkit-tap-highlight-color: transparent; transition: background var(--transition);
+}
+@media (hover: hover) {
+  .toggle-row:hover { background: var(--surface-2); padding-left: 8px; padding-right: 8px; margin: 0 -4px; }
+}
+
+.toggle-info { display: flex; flex-direction: column; gap: 2px; }
+.toggle-name { font-size: 0.9rem; font-weight: 500; }
+.toggle-example { font-size: 0.75rem; color: var(--text-muted); font-family: 'Cascadia Code', monospace; }
+
+.toggle-switch { position: relative; width: 48px; height: 28px; flex-shrink: 0; }
+.toggle-switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+.toggle-thumb {
+  position: absolute; inset: 0; background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: 99px; cursor: pointer; transition: background var(--transition), border-color var(--transition);
+}
+.toggle-thumb::after {
+  content: ''; position: absolute; top: 4px; left: 4px;
+  width: 18px; height: 18px; border-radius: 50%; background: var(--text-dim);
+  transition: transform var(--transition), background var(--transition);
+}
+.toggle-switch input:checked + .toggle-thumb { background: var(--accent); border-color: var(--accent); }
+.toggle-switch input:checked + .toggle-thumb::after { transform: translateX(20px); background: #fff; }
+
+.batch-card { display: flex; flex-direction: column; gap: 14px; }
+.batch-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.batch-header h2 { font-size: 0.9rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.batch-controls { display: flex; align-items: center; gap: 8px; }
+
+.batch-input {
+  width: 60px; background: var(--bg); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); color: var(--text); font-size: 16px;
+  padding: 8px 10px; text-align: center; outline: none; transition: border-color var(--transition);
+}
+.batch-input:focus { border-color: var(--accent); }
+
+.secondary-btn {
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  color: var(--text); font-size: 0.85rem; font-weight: 500; padding: 8px 14px; min-height: 40px;
+  cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  transition: background var(--transition), border-color var(--transition), color var(--transition);
+  white-space: nowrap;
+}
+@media (hover: hover) {
+  .secondary-btn:hover { background: var(--accent-glow); border-color: var(--accent); color: var(--accent); }
+}
+
+.batch-output {
+  display: flex; flex-direction: column; gap: 6px;
+  max-height: 240px; overflow-y: auto;
+  scrollbar-width: thin; scrollbar-color: var(--border) transparent;
+}
+.batch-output:empty::after { content: 'No passwords generated yet.'; color: var(--text-dim); font-size: 0.82rem; padding: 4px 0; }
+
+.batch-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: 9px 12px; animation: slide-in 0.15s ease;
+}
+.batch-pw { font-family: 'Cascadia Code', 'Fira Code', monospace; font-size: 0.82rem; letter-spacing: 0.03em; color: var(--text); word-break: break-all; flex: 1; }
+.batch-copy-btn {
+  background: transparent; border: none; color: var(--text-dim); cursor: pointer;
+  padding: 8px; border-radius: 4px; display: flex; flex-shrink: 0;
+  touch-action: manipulation; transition: color var(--transition);
+}
+
+.saved-card { display: flex; flex-direction: column; gap: 14px; }
+.saved-header { display: flex; align-items: center; gap: 8px; }
+.saved-header h2 { font-size: 0.9rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; flex: 1; }
+.saved-count { font-size: 0.75rem; font-weight: 700; background: var(--surface-2); border: 1px solid var(--border); border-radius: 99px; padding: 1px 8px; color: var(--text-muted); min-width: 24px; text-align: center; }
+.danger-btn { font-size: 0.78rem; padding: 6px 10px; }
+.danger-btn:hover { background: rgba(255, 83, 112, 0.12); border-color: var(--danger); color: var(--danger); }
+
+.saved-output {
+  display: flex; flex-direction: column; gap: 6px;
+  max-height: 280px; overflow-y: auto;
+  scrollbar-width: thin; scrollbar-color: var(--border) transparent;
+}
+.saved-empty { color: var(--text-dim); font-size: 0.82rem; padding: 4px 0; }
+
+.saved-item {
+  display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto;
+  gap: 4px 10px; background: var(--bg); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 10px 12px; animation: slide-in 0.15s ease;
+}
+.saved-item.removing { animation: fade-out 0.2s ease forwards; }
+
+.saved-meta { display: flex; align-items: baseline; gap: 8px; grid-column: 1; grid-row: 1; }
+.saved-label { font-size: 0.82rem; font-weight: 600; color: var(--text); cursor: pointer; border-radius: 3px; padding: 0 2px; transition: background var(--transition), color var(--transition); }
+.saved-label:hover { background: var(--accent-glow); color: var(--accent); }
+.saved-date { font-size: 0.7rem; color: var(--text-dim); white-space: nowrap; }
+.saved-pw { font-family: 'Cascadia Code', 'Fira Code', monospace; font-size: 0.78rem; letter-spacing: 0.03em; color: var(--text-muted); word-break: break-all; grid-column: 1; grid-row: 2; }
+.saved-actions { display: flex; align-items: center; gap: 4px; grid-column: 2; grid-row: 1 / 3; align-self: center; }
+
+.icon-btn-sm {
+  background: transparent; border: 1px solid transparent; border-radius: 6px;
+  color: var(--text-dim); cursor: pointer; padding: 6px;
+  min-width: 40px; min-height: 40px; display: flex; align-items: center; justify-content: center;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  transition: color var(--transition), border-color var(--transition), background var(--transition);
+}
+@media (hover: hover) {
+  .icon-btn-sm:hover { color: var(--accent); border-color: var(--border); background: var(--surface-2); }
+  .icon-btn-sm.danger:hover { color: var(--danger); border-color: var(--danger); background: rgba(255, 83, 112, 0.08); }
+}
+
+.rename-input {
+  background: var(--surface-2); border: 1px solid var(--accent); border-radius: 4px;
+  color: var(--text); font-size: 16px; font-weight: 600; padding: 2px 6px; outline: none; width: 130px;
+}
+
+.generate-btn {
+  width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px;
+  background: linear-gradient(135deg, var(--accent), #9b5de5); border: none;
+  border-radius: var(--radius); color: #fff; font-size: 1rem; font-weight: 600;
+  padding: 16px; cursor: pointer; letter-spacing: 0.01em;
+  box-shadow: 0 4px 20px var(--accent-glow);
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  transition: opacity var(--transition), transform var(--transition), box-shadow var(--transition);
+}
+@media (hover: hover) {
+  .generate-btn:hover { opacity: 0.92; transform: translateY(-1px); box-shadow: 0 8px 28px var(--accent-glow); }
+  .generate-btn:hover svg { transform: rotate(-180deg); }
+}
+.generate-btn:active { transform: translateY(0); opacity: 0.9; }
+.generate-btn svg { transition: transform 0.4s ease; }
+
+footer { text-align: center; font-size: 0.75rem; color: var(--text-dim); padding-bottom: 8px; }
+footer code { font-family: 'Cascadia Code', monospace; background: var(--surface-2); padding: 1px 5px; border-radius: 4px; font-size: 0.7rem; }
+
+.toast {
+  position: fixed; bottom: 24px; left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: 10px 20px; font-size: 0.85rem; font-weight: 500; color: var(--text);
+  box-shadow: var(--shadow); white-space: nowrap;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+  pointer-events: none; opacity: 0; z-index: 1000;
+}
+.toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+@keyframes slide-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fade-out { to { opacity: 0; transform: translateX(8px); } }
+@keyframes save-flash {
+  0%   { color: var(--good); border-color: var(--good); background: rgba(57, 217, 138, 0.15); }
+  100% { color: var(--text-muted); border-color: var(--border); background: transparent; }
+}
+.saved-flash { animation: save-flash 0.6s ease forwards; }
+
+@media (max-width: 480px) {
+  body { padding-top: 16px; }
+  .app { gap: 12px; }
+  .logo { width: 44px; height: 44px; border-radius: 13px; }
+  header h1 { font-size: 1.3rem; }
+  .card { padding: 16px; }
+  .password-output { font-size: 0.88rem; }
+  .batch-output, .saved-output { max-height: 180px; }
+  .batch-header { flex-wrap: wrap; gap: 8px; }
+  .generate-btn { font-size: 0.95rem; padding: 14px; }
+}
+@media (max-width: 360px) {
+  .password-output { font-size: 0.8rem; }
+  .saved-pw { font-size: 0.72rem; }
+}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="logo">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M16 2C12.134 2 9 5.134 9 9v3H7a2 2 0 00-2 2v14a2 2 0 002 2h18a2 2 0 002-2V14a2 2 0 00-2-2h-2V9c0-3.866-3.134-7-7-7zm0 2c2.761 0 5 2.239 5 5v3H11V9c0-2.761 2.239-5 5-5zm0 12a3 3 0 110 6 3 3 0 010-6z" fill="currentColor"/>
+        </svg>
+      </div>
+      <h1>Password Generator</h1>
+      <p>Generate cryptographically secure passwords</p>
+    </header>
+
+    <main>
+      <div class="card password-display-card">
+        <div class="password-output-wrapper">
+          <div id="password-output" class="password-output" aria-label="Generated password" aria-live="polite">
+            Tap generate to create a password
+          </div>
+          <button id="copy-btn" class="icon-btn" title="Copy password" aria-label="Copy password">
+            <svg id="copy-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+              <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
+            </svg>
+            <svg id="check-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:none">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+          </button>
+          <button id="save-btn" class="icon-btn" title="Save password" aria-label="Save password">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="strength-bar-section">
+          <div class="strength-label">
+            <span>Strength</span>
+            <span id="strength-text" class="strength-text">—</span>
+          </div>
+          <div class="strength-bar" role="progressbar" aria-label="Password strength" aria-valuenow="0" aria-valuemin="0" aria-valuemax="4">
+            <div id="strength-fill" class="strength-fill"></div>
+          </div>
+        </div>
+
+        <div class="entropy-info">
+          <span>Entropy: <strong id="entropy-value">—</strong></span>
+          <span>Pool size: <strong id="pool-size">—</strong></span>
+        </div>
+      </div>
+
+      <div class="card settings-card">
+        <div class="setting-row">
+          <div class="setting-label">
+            <label for="length-slider">Length</label>
+            <span id="length-value" class="setting-value">16</span>
+          </div>
+          <input type="range" id="length-slider" min="4" max="128" value="16" class="slider" aria-label="Password length" />
+          <div class="slider-labels"><span>4</span><span>128</span></div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="toggles">
+          <label class="toggle-row">
+            <div class="toggle-info"><span class="toggle-name">Uppercase</span><span class="toggle-example">A–Z</span></div>
+            <div class="toggle-switch"><input type="checkbox" id="opt-upper" checked /><span class="toggle-thumb"></span></div>
+          </label>
+          <label class="toggle-row">
+            <div class="toggle-info"><span class="toggle-name">Lowercase</span><span class="toggle-example">a–z</span></div>
+            <div class="toggle-switch"><input type="checkbox" id="opt-lower" checked /><span class="toggle-thumb"></span></div>
+          </label>
+          <label class="toggle-row">
+            <div class="toggle-info"><span class="toggle-name">Numbers</span><span class="toggle-example">0–9</span></div>
+            <div class="toggle-switch"><input type="checkbox" id="opt-digits" checked /><span class="toggle-thumb"></span></div>
+          </label>
+          <label class="toggle-row">
+            <div class="toggle-info"><span class="toggle-name">Symbols</span><span class="toggle-example">!@#$%^&amp;*</span></div>
+            <div class="toggle-switch"><input type="checkbox" id="opt-symbols" checked /><span class="toggle-thumb"></span></div>
+          </label>
+          <label class="toggle-row">
+            <div class="toggle-info"><span class="toggle-name">Exclude ambiguous</span><span class="toggle-example">0O1lI</span></div>
+            <div class="toggle-switch"><input type="checkbox" id="opt-no-ambiguous" /><span class="toggle-thumb"></span></div>
+          </label>
+        </div>
+      </div>
+
+      <div class="card batch-card">
+        <div class="batch-header">
+          <h2>Batch Generate</h2>
+          <div class="batch-controls">
+            <label for="batch-count" class="sr-only">Number of passwords</label>
+            <input type="number" id="batch-count" min="1" max="20" value="5" class="batch-input" inputmode="numeric" />
+            <button id="batch-btn" class="secondary-btn">Generate list</button>
+          </div>
+        </div>
+        <div id="batch-output" class="batch-output" aria-live="polite"></div>
+      </div>
+
+      <div class="card saved-card">
+        <div class="saved-header">
+          <h2>Saved Passwords</h2>
+          <span id="saved-count" class="saved-count">0</span>
+          <button id="clear-all-btn" class="secondary-btn danger-btn">Clear all</button>
+        </div>
+        <div id="saved-output" class="saved-output" aria-live="polite"></div>
+      </div>
+
+      <button id="generate-btn" class="generate-btn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="23 4 23 10 17 10"/>
+          <path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/>
+        </svg>
+        Generate Password
+      </button>
+    </main>
+
+    <footer>
+      <p>Uses <code>crypto.getRandomValues()</code> — saved passwords are stored only in your browser's <code>localStorage</code>.</p>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+'use strict';
+
+const CHARS = {
+  upper: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+  lower: 'abcdefghijklmnopqrstuvwxyz',
+  digits: '0123456789',
+  symbols: '!@#$%^&*()-_=+[]{}|;:,.<>?',
+  ambiguous: /[0O1lI]/g,
+};
+
+const passwordOutput  = document.getElementById('password-output');
+const copyBtn         = document.getElementById('copy-btn');
+const copyIcon        = document.getElementById('copy-icon');
+const checkIcon       = document.getElementById('check-icon');
+const strengthFill    = document.getElementById('strength-fill');
+const strengthText    = document.getElementById('strength-text');
+const entropyValue    = document.getElementById('entropy-value');
+const poolSizeEl      = document.getElementById('pool-size');
+const lengthSlider    = document.getElementById('length-slider');
+const lengthValue     = document.getElementById('length-value');
+const optUpper        = document.getElementById('opt-upper');
+const optLower        = document.getElementById('opt-lower');
+const optDigits       = document.getElementById('opt-digits');
+const optSymbols      = document.getElementById('opt-symbols');
+const optNoAmbiguous  = document.getElementById('opt-no-ambiguous');
+const generateBtn     = document.getElementById('generate-btn');
+const saveBtn         = document.getElementById('save-btn');
+const batchBtn        = document.getElementById('batch-btn');
+const batchCount      = document.getElementById('batch-count');
+const batchOutput     = document.getElementById('batch-output');
+const savedOutput     = document.getElementById('saved-output');
+const savedCount      = document.getElementById('saved-count');
+const clearAllBtn     = document.getElementById('clear-all-btn');
+const toast           = document.getElementById('toast');
+
+let toastTimer = null;
+let copyResetTimer = null;
+
+function buildPool() {
+  let pool = '';
+  if (optUpper.checked)   pool += CHARS.upper;
+  if (optLower.checked)   pool += CHARS.lower;
+  if (optDigits.checked)  pool += CHARS.digits;
+  if (optSymbols.checked) pool += CHARS.symbols;
+  if (optNoAmbiguous.checked) pool = pool.replace(CHARS.ambiguous, '');
+  return pool;
+}
+
+function secureRandom(max) {
+  const limit = Math.floor(0x100000000 / max) * max;
+  const buf = new Uint32Array(1);
+  do { crypto.getRandomValues(buf); } while (buf[0] >= limit);
+  return buf[0] % max;
+}
+
+function generatePassword(length, pool) {
+  if (!pool || length < 1) return '';
+  const required = [];
+  if (optUpper.checked) { const s = optNoAmbiguous.checked ? CHARS.upper.replace(CHARS.ambiguous, '') : CHARS.upper; if (s) required.push(s[secureRandom(s.length)]); }
+  if (optLower.checked) { const s = optNoAmbiguous.checked ? CHARS.lower.replace(CHARS.ambiguous, '') : CHARS.lower; if (s) required.push(s[secureRandom(s.length)]); }
+  if (optDigits.checked) { const s = optNoAmbiguous.checked ? CHARS.digits.replace(CHARS.ambiguous, '') : CHARS.digits; if (s) required.push(s[secureRandom(s.length)]); }
+  if (optSymbols.checked) required.push(CHARS.symbols[secureRandom(CHARS.symbols.length)]);
+  const pw = required.slice(0, length);
+  while (pw.length < length) pw.push(pool[secureRandom(pool.length)]);
+  for (let i = pw.length - 1; i > 0; i--) { const j = secureRandom(i + 1); [pw[i], pw[j]] = [pw[j], pw[i]]; }
+  return pw.join('');
+}
+
+function calcEntropy(length, poolSize) {
+  if (!poolSize || !length) return 0;
+  return Math.log2(Math.pow(poolSize, length));
+}
+
+function strengthLevel(entropy) {
+  if (entropy < 28) return { level: 1, label: 'Weak' };
+  if (entropy < 60) return { level: 2, label: 'Fair' };
+  if (entropy < 80) return { level: 3, label: 'Strong' };
+  return { level: 4, label: 'Very Strong' };
+}
+
+function updateStrengthUI(entropy, poolSize) {
+  const { level, label } = strengthLevel(entropy);
+  strengthFill.dataset.level = poolSize ? level : '';
+  strengthText.dataset.level = poolSize ? level : '';
+  strengthFill.style.width   = poolSize ? `${level * 25}%` : '0%';
+  strengthText.textContent   = poolSize ? label : '—';
+  entropyValue.textContent   = poolSize ? `${entropy.toFixed(1)} bits` : '—';
+  poolSizeEl.textContent     = poolSize ? poolSize : '—';
+}
+
+function showToast(msg) {
+  toast.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+}
+
+async function copyToClipboard(text) {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch { return false; }
+}
+
+function animateCopyBtn(success) {
+  if (!success) { showToast('Copy failed — check browser permissions'); return; }
+  copyIcon.style.display = 'none';
+  checkIcon.style.display = '';
+  clearTimeout(copyResetTimer);
+  copyResetTimer = setTimeout(() => { copyIcon.style.display = ''; checkIcon.style.display = 'none'; }, 2000);
+  showToast('Password copied!');
+}
+
+function setPlaceholder(el, on) { on ? el.classList.add('placeholder') : el.classList.remove('placeholder'); }
+
+let currentPassword = '';
+
+function generate() {
+  const pool = buildPool();
+  if (!pool) {
+    passwordOutput.textContent = 'Select at least one character type';
+    setPlaceholder(passwordOutput, true);
+    updateStrengthUI(0, 0);
+    currentPassword = '';
+    return;
+  }
+  const length = parseInt(lengthSlider.value, 10);
+  currentPassword = generatePassword(length, pool);
+  passwordOutput.textContent = currentPassword;
+  setPlaceholder(passwordOutput, false);
+  updateStrengthUI(calcEntropy(length, pool.length), pool.length);
+}
+
+function generateBatch() {
+  const pool = buildPool();
+  if (!pool) { showToast('Select at least one character type'); return; }
+  const count = Math.min(Math.max(parseInt(batchCount.value, 10) || 5, 1), 20);
+  const length = parseInt(lengthSlider.value, 10);
+  batchOutput.innerHTML = '';
+  for (let i = 0; i < count; i++) {
+    const pw = generatePassword(length, pool);
+    const item = document.createElement('div'); item.className = 'batch-item';
+    const span = document.createElement('span'); span.className = 'batch-pw'; span.textContent = pw;
+    const btn = document.createElement('button'); btn.className = 'batch-copy-btn'; btn.setAttribute('aria-label', 'Copy');
+    btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>`;
+    btn.addEventListener('click', async () => { const ok = await copyToClipboard(pw); if (ok) showToast('Copied!'); });
+    item.append(span, btn); batchOutput.appendChild(item);
+  }
+}
+
+const STORAGE_KEY = 'pwgen_saved';
+function loadSaved() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch { return []; } }
+function persistSaved(list) { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); }
+
+function renderSaved() {
+  const list = loadSaved();
+  savedCount.textContent = list.length;
+  clearAllBtn.style.display = list.length ? '' : 'none';
+  savedOutput.innerHTML = '';
+  if (!list.length) {
+    const empty = document.createElement('p'); empty.className = 'saved-empty'; empty.textContent = 'No saved passwords yet.';
+    savedOutput.appendChild(empty); return;
+  }
+  list.forEach(({ id, password, label, savedAt }) => {
+    const item = document.createElement('div'); item.className = 'saved-item'; item.dataset.id = id;
+    const meta = document.createElement('div'); meta.className = 'saved-meta';
+    const labelEl = document.createElement('span'); labelEl.className = 'saved-label';
+    labelEl.textContent = label || 'Untitled'; labelEl.title = 'Tap to rename';
+    labelEl.setAttribute('role', 'button'); labelEl.setAttribute('tabindex', '0');
+    labelEl.addEventListener('click', () => startRename(id, labelEl));
+    const dateEl = document.createElement('span'); dateEl.className = 'saved-date';
+    dateEl.textContent = new Date(savedAt).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' });
+    meta.append(labelEl, dateEl);
+    const pwEl = document.createElement('span'); pwEl.className = 'saved-pw'; pwEl.textContent = password;
+    const actions = document.createElement('div'); actions.className = 'saved-actions';
+    const copyBtn2 = document.createElement('button'); copyBtn2.className = 'icon-btn-sm'; copyBtn2.setAttribute('aria-label', 'Copy');
+    copyBtn2.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>`;
+    copyBtn2.addEventListener('click', async () => { const ok = await copyToClipboard(password); if (ok) showToast('Copied!'); });
+    const delBtn = document.createElement('button'); delBtn.className = 'icon-btn-sm danger'; delBtn.setAttribute('aria-label', 'Delete');
+    delBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>`;
+    delBtn.addEventListener('click', () => {
+      item.classList.add('removing');
+      item.addEventListener('animationend', () => { persistSaved(loadSaved().filter(e => e.id !== id)); renderSaved(); }, { once: true });
+    });
+    actions.append(copyBtn2, delBtn);
+    item.append(meta, pwEl, actions); savedOutput.appendChild(item);
+  });
+}
+
+function startRename(id, labelEl) {
+  const input = document.createElement('input'); input.className = 'rename-input';
+  input.value = labelEl.textContent === 'Untitled' ? '' : labelEl.textContent;
+  input.placeholder = 'Enter label…'; input.maxLength = 40; input.inputMode = 'text';
+  labelEl.replaceWith(input); input.focus();
+  function commit() { const list = loadSaved(); const e = list.find(e => e.id === id); if (e) { e.label = input.value.trim() || ''; persistSaved(list); } renderSaved(); }
+  input.addEventListener('blur', commit);
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); input.blur(); } if (e.key === 'Escape') { input.removeEventListener('blur', commit); renderSaved(); } });
+}
+
+function saveCurrentPassword() {
+  if (!currentPassword) return;
+  const list = loadSaved();
+  list.unshift({ id: Date.now().toString(36) + Math.random().toString(36).slice(2), password: currentPassword, label: '', savedAt: Date.now() });
+  persistSaved(list); renderSaved(); showToast('Password saved!');
+  saveBtn.classList.add('saved-flash');
+  saveBtn.addEventListener('animationend', () => saveBtn.classList.remove('saved-flash'), { once: true });
+}
+
+generateBtn.addEventListener('click', generate);
+copyBtn.addEventListener('click', async () => { if (!currentPassword) return; animateCopyBtn(await copyToClipboard(currentPassword)); });
+lengthSlider.addEventListener('input', () => { lengthValue.textContent = lengthSlider.value; if (currentPassword) generate(); });
+[optUpper, optLower, optDigits, optSymbols, optNoAmbiguous].forEach(el => el.addEventListener('change', () => { if (currentPassword) generate(); }));
+saveBtn.addEventListener('click', saveCurrentPassword);
+batchBtn.addEventListener('click', generateBatch);
+clearAllBtn.addEventListener('click', () => { if (!loadSaved().length) return; persistSaved([]); renderSaved(); showToast('All saved passwords cleared'); });
+
+document.addEventListener('keydown', e => {
+  if ((e.key === 'g' || e.key === 'G') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    const tag = document.activeElement.tagName;
+    if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'BUTTON') { e.preventDefault(); generate(); }
+  }
+});
+
+generate();
+renderSaved();
+  </script>
+</body>
+</html>
