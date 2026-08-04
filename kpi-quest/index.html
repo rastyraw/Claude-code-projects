@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>KPI Quest</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;background:#000;overflow:hidden;}
+body{font-family:'Press Start 2P',monospace;color:#fff;display:flex;justify-content:center;align-items:center;}
+#app{width:100%;max-width:480px;height:100vh;max-height:100vh;overflow:hidden;position:relative;background:#000014;}
+
+/* ── SCREENS ─────────────────────────────────────────── */
+.screen{width:100%;height:100vh;max-height:100vh;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;}
+.screen::-webkit-scrollbar{width:4px;}
+.screen::-webkit-scrollbar-track{background:#000;}
+.screen::-webkit-scrollbar-thumb{background:#e8b86d;}
+
+/* ── FF WINDOW ────────────────────────────────────────── */
+.ff-window{background:#000024;border:4px solid #e8b86d;box-shadow:inset 0 0 0 2px #000,4px 4px 0 2px #5a4020;padding:16px;position:relative;}
+.ff-window::before{content:'';position:absolute;top:2px;left:2px;right:6px;bottom:6px;border:1px solid #5a402080;pointer-events:none;}
+
+/* ── TITLE SCREEN ─────────────────────────────────────── */
+.title-screen{background:radial-gradient(ellipse at center,#000045 0%,#000010 70%,#000 100%);justify-content:center;align-items:center;gap:32px;}
+.title-stars{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
+.star{position:absolute;background:#fff;animation:twinkle 2s ease-in-out infinite alternate;}
+@keyframes twinkle{0%{opacity:.2;}100%{opacity:1;}}
+.title-content{display:flex;flex-direction:column;align-items:center;gap:32px;z-index:1;}
+.pixel-logo{text-align:center;}
+.logo-kpi{font-size:clamp(32px,10vw,52px);color:#ffd700;text-shadow:4px 4px 0 #8b6914,8px 8px 0 #000;letter-spacing:8px;animation:pulse-glow 2s ease-in-out infinite alternate;}
+.logo-quest{font-size:clamp(18px,5vw,28px);color:#e8b86d;text-shadow:3px 3px 0 #5a4020;letter-spacing:4px;margin-top:8px;}
+.logo-sub{font-size:8px;color:#7090ff;margin-top:12px;letter-spacing:2px;}
+@keyframes pulse-glow{0%{text-shadow:4px 4px 0 #8b6914,8px 8px 0 #000;}100%{text-shadow:4px 4px 0 #8b6914,8px 8px 0 #000,0 0 20px #ffd700,0 0 40px #ffa500;}}
+.title-menu{display:flex;flex-direction:column;gap:12px;width:240px;}
+.title-footer{font-size:7px;color:#333;letter-spacing:1px;}
+
+/* ── BUTTONS ──────────────────────────────────────────── */
+.ff-btn{font-family:'Press Start 2P',monospace;font-size:10px;padding:14px 20px;background:#000024;border:3px solid #e8b86d;color:#e8b86d;cursor:pointer;width:100%;text-align:left;position:relative;transition:all .1s;touch-action:manipulation;min-height:44px;}
+.ff-btn::before{content:'▶';position:absolute;left:8px;opacity:0;transition:opacity .1s;}
+.ff-btn:hover::before,.ff-btn:active::before{opacity:1;}
+.ff-btn:hover,.ff-btn:active{background:#0a0a40;color:#ffd700;border-color:#ffd700;padding-left:28px;}
+.ff-btn.primary{background:#0a0a40;border-color:#ffd700;color:#ffd700;}
+.ff-btn.primary:hover,.ff-btn.primary:active{background:#1a1a60;}
+.ff-btn.success{border-color:#32cd32;color:#32cd32;}
+.ff-btn.success:hover,.ff-btn.success:active{background:#001a00;color:#7fff00;}
+.ff-btn.danger{border-color:#ff4444;color:#ff4444;}
+.ff-btn.danger:hover,.ff-btn.danger:active{background:#1a0000;}
+.ff-btn.small{font-size:8px;padding:10px 16px;min-height:36px;}
+.ff-btn.disabled{opacity:.4;cursor:not-allowed;pointer-events:none;}
+
+/* ── MENU BUTTONS ─────────────────────────────────────── */
+.ff-menu-btn{font-family:'Press Start 2P',monospace;font-size:9px;padding:14px 12px;background:#000024;border:2px solid #3a3a5a;border-bottom:2px solid #1a1a3a;color:#ccc;cursor:pointer;width:100%;text-align:left;display:flex;align-items:center;gap:10px;touch-action:manipulation;min-height:52px;transition:all .1s;}
+.ff-menu-btn:hover,.ff-menu-btn:active{background:#0a0a40;border-color:#e8b86d;color:#ffd700;}
+.ff-menu-btn.primary{border-color:#ffd700;color:#ffd700;}
+.ff-menu-btn.primary.ready{animation:ready-pulse 1.5s ease-in-out infinite alternate;}
+@keyframes ready-pulse{0%{box-shadow:none;}100%{box-shadow:0 0 12px #ffd700;}}
+.menu-icon{font-size:16px;min-width:24px;text-align:center;}
+.menu-text{flex:1;}
+.menu-badge{font-size:7px;padding:4px 6px;background:#1a1a3a;border:1px solid #3a3a5a;white-space:nowrap;}
+.menu-badge.warn{background:#2a1000;border-color:#ff8c00;color:#ff8c00;}
+.menu-badge.primary{background:#1a1a40;border-color:#ffd700;color:#ffd700;}
+
+/* ── SCREEN HEADER ────────────────────────────────────── */
+.screen-header{padding:12px 16px;background:#000024;border-bottom:3px solid #e8b86d;display:flex;align-items:center;gap:12px;flex-shrink:0;}
+.back-btn{font-family:'Press Start 2P',monospace;font-size:9px;padding:8px 12px;background:#000;border:2px solid #e8b86d;color:#e8b86d;cursor:pointer;white-space:nowrap;touch-action:manipulation;}
+.screen-title{flex:1;font-size:11px;color:#ffd700;}
+.screen-sub{font-size:8px;color:#888;}
+
+/* ── SETUP SCREEN ─────────────────────────────────────── */
+.setup-screen{justify-content:center;padding:20px;background:#000014;}
+.window-title{font-size:11px;color:#ffd700;border-bottom:2px solid #e8b86d;padding-bottom:12px;margin-bottom:20px;text-align:center;}
+.setup-form{display:flex;flex-direction:column;gap:16px;}
+.form-group{display:flex;flex-direction:column;gap:8px;}
+.ff-label{font-size:8px;color:#e8b86d;}
+.ff-input{font-family:'Press Start 2P',monospace;font-size:10px;padding:12px;background:#000;border:2px solid #e8b86d;color:#fff;width:100%;outline:none;}
+.ff-input:focus{border-color:#ffd700;box-shadow:0 0 8px #ffd70040;}
+.ff-value{font-size:9px;color:#32cd32;padding:8px 0;}
+.setup-actions{display:flex;flex-direction:column;gap:8px;margin-top:8px;}
+
+/* ── DASHBOARD ────────────────────────────────────────── */
+.dashboard-screen{background:#000014;}
+.dashboard-header{padding:12px 16px;background:#000024;border-bottom:3px solid #e8b86d;display:flex;justify-content:space-between;align-items:flex-start;flex-shrink:0;}
+.company-name{font-size:12px;color:#ffd700;}
+.company-level{font-size:7px;color:#e8b86d;margin-top:4px;}
+.quarter-info{text-align:right;}
+.quarter-num{font-size:14px;color:#7090ff;}
+.quarter-sub{font-size:7px;color:#555;margin-top:4px;}
+.dashboard-stats{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:2px;background:#000;flex-shrink:0;}
+.stat-card{background:#000024;padding:10px 12px;}
+.stat-label{font-size:7px;color:#888;margin-bottom:6px;}
+.stat-value{font-size:14px;}
+.stat-value.good{color:#32cd32;}
+.stat-value.warning{color:#ff8c00;}
+.stat-value.danger{color:#ff4444;}
+.stat-bar-wrap{margin-top:6px;}
+.stat-bar{height:6px;background:#1a1a3a;border:1px solid #333;}
+.stat-fill{height:100%;background:#32cd32;transition:width .4s;}
+.stat-fill.low{background:#ff8c00;}
+.stat-fill.critical{background:#ff4444;}
+.alert-banner{background:#2a0000;border-top:2px solid #ff4444;border-bottom:2px solid #ff4444;padding:10px 16px;font-size:8px;color:#ff4444;text-align:center;flex-shrink:0;animation:alert-flash 1s step-end infinite;}
+@keyframes alert-flash{0%,100%{background:#2a0000;}50%{background:#3a0000;}}
+.dashboard-menu{padding:4px;display:flex;flex-direction:column;gap:2px;flex-shrink:0;}
+.menu-title{font-size:7px;color:#555;padding:8px 12px 4px;}
+.section-title{font-size:8px;color:#e8b86d;padding:8px 0 6px;}
+.quick-team{padding:12px 16px;flex-shrink:0;}
+.quick-team-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.quick-emp-card{background:#000024;border:2px solid #2a2a4a;padding:10px;display:flex;align-items:center;gap:8px;cursor:pointer;transition:border-color .1s;min-height:64px;}
+.quick-emp-card:hover,.quick-emp-card:active{border-color:#e8b86d;}
+.quick-emp-card.more{justify-content:center;font-size:9px;color:#555;border-style:dashed;}
+.qe-portrait{width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:bold;border:2px solid rgba(255,255,255,.2);flex-shrink:0;font-family:monospace;}
+.qe-info{flex:1;min-width:0;}
+.qe-name{font-size:8px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.qe-title{font-size:6px;color:#888;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.qe-bars{display:flex;flex-direction:column;gap:3px;margin-top:5px;}
+.mini-bar{height:4px;background:#1a1a3a;border:1px solid #333;}
+.mini-fill{height:100%;}
+.mini-fill.morale{background:#32cd32;}
+.mini-fill.burnout{background:#ff4444;}
+.qe-alert{font-size:14px;color:#ff4444;animation:alert-flash 1s step-end infinite;}
+
+/* ── ROSTER ───────────────────────────────────────────── */
+.roster-screen{background:#000014;}
+.roster-grid{padding:8px;display:grid;grid-template-columns:1fr 1fr;gap:8px;overflow-y:auto;}
+.emp-card{background:#000024;border:2px solid #2a2a4a;cursor:pointer;transition:border-color .1s;overflow:hidden;}
+.emp-card:hover,.emp-card:active{border-color:#e8b86d;}
+.emp-portrait{height:100px;display:flex;align-items:center;justify-content:center;position:relative;}
+.emp-portrait canvas{image-rendering:pixelated;image-rendering:crisp-edges;}
+.emp-card-body{padding:10px;}
+.emp-name{font-size:8px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.emp-title{font-size:6px;color:#888;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.emp-level{font-size:7px;color:#ffd700;margin-top:4px;}
+.emp-stats-row{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;}
+.mini-stat{font-size:6px;color:#7090ff;white-space:nowrap;}
+.emp-kpi{margin-top:8px;}
+.kpi-label{font-size:6px;color:#aaa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px;}
+.kpi-bar{height:4px;background:#1a1a3a;border:1px solid #333;}
+.kpi-fill{height:100%;background:#4169e1;transition:width .4s;}
+.kpi-fill.met{background:#32cd32;}
+.no-kpi{font-size:6px;color:#ff8c00;}
+.emp-burnout-wrap{margin-top:6px;display:flex;align-items:center;gap:6px;}
+.burnout-label{font-size:5px;color:#666;white-space:nowrap;}
+.burnout-bar{flex:1;height:4px;background:#1a1a3a;border:1px solid #333;}
+.burnout-fill{height:100%;background:#32cd32;transition:width .4s;}
+.burnout-fill.warning{background:#ff8c00;}
+.burnout-fill.critical{background:#ff4444;animation:burnout-pulse .8s step-end infinite;}
+@keyframes burnout-pulse{50%{opacity:.3;}}
+
+/* ── EMPLOYEE DETAIL ──────────────────────────────────── */
+.emp-detail-screen{background:#000014;}
+.char-sheet{padding:12px;display:flex;flex-direction:column;gap:16px;overflow-y:auto;}
+.char-top{display:flex;gap:12px;align-items:flex-start;}
+.char-portrait-large{width:108px;height:140px;display:flex;align-items:center;justify-content:center;border:3px solid rgba(255,255,255,.2);flex-shrink:0;}
+.char-portrait-large canvas{image-rendering:pixelated;image-rendering:crisp-edges;}
+.char-info{flex:1;display:flex;flex-direction:column;gap:6px;}
+.char-name{font-size:10px;color:#ffd700;}
+.char-title{font-size:8px;color:#e8b86d;}
+.char-role{font-size:7px;color:#7090ff;}
+.char-salary{font-size:7px;color:#32cd32;margin-top:4px;}
+.char-tenure{font-size:7px;color:#888;}
+.stats-grid{display:flex;flex-direction:column;gap:8px;background:#000024;border:2px solid #2a2a4a;padding:12px;}
+.stat-row{display:flex;align-items:center;gap:8px;}
+.stat-name{font-size:7px;color:#e8b86d;width:60px;flex-shrink:0;}
+.stat-bar-full{flex:1;height:8px;background:#1a1a3a;border:2px solid #333;}
+.stat-fill-full{height:100%;background:#32cd32;transition:width .4s;}
+.stat-fill-full.low{background:#ff8c00;}
+.stat-fill-full.critical{background:#ff4444;}
+.stat-fill-full.good{background:#32cd32;}
+.burnout-row .stat-name{color:#ff8c00;}
+.burnout-fill-full{height:100%;background:#32cd32;transition:width .4s;}
+.burnout-fill-full.warning{background:#ff8c00;}
+.burnout-fill-full.critical{background:#ff4444;}
+.stat-val{font-size:8px;color:#aaa;width:40px;text-align:right;flex-shrink:0;}
+.traits-section{background:#000024;border:2px solid #2a2a4a;padding:12px;}
+.traits-list{display:flex;flex-direction:column;gap:8px;margin-top:6px;}
+.trait-tag{border:2px solid #3a3a5a;padding:8px;}
+.trait-name{font-size:8px;color:#ffd700;margin-bottom:4px;}
+.trait-desc{font-size:7px;color:#888;}
+.kpi-section{background:#000024;border:2px solid #2a2a4a;padding:12px;}
+.kpi-detail{margin-top:8px;}
+.kpi-name{font-size:8px;color:#fff;margin-bottom:8px;}
+.kpi-progress-wrap{display:flex;align-items:center;gap:8px;}
+.kpi-bar-full{flex:1;height:10px;background:#1a1a3a;border:2px solid #333;}
+.kpi-fill-full{height:100%;background:#4169e1;transition:width .4s;}
+.kpi-fill-full.met{background:#32cd32;}
+.kpi-pct{font-size:8px;color:#7090ff;width:32px;text-align:right;}
+.kpi-reward{font-size:7px;color:#32cd32;margin-top:6px;}
+.no-kpi-detail{font-size:8px;color:#ff8c00;margin-top:8px;}
+.emp-actions{display:flex;gap:8px;flex-wrap:wrap;}
+.emp-actions .ff-btn{flex:1;min-width:100px;font-size:8px;}
+.history-section{background:#000024;border:2px solid #2a2a4a;padding:12px;}
+.history-log{display:flex;flex-direction:column;gap:6px;margin-top:8px;}
+.history-item{font-size:7px;color:#888;line-height:1.6;}
+
+/* ── KPI SCREEN ───────────────────────────────────────── */
+.kpi-screen{background:#000014;}
+.kpi-employee-info{display:flex;align-items:center;gap:12px;padding:12px 16px;background:#000024;border-bottom:2px solid #2a2a4a;flex-shrink:0;}
+.kpi-emp-portrait{width:48px;height:48px;display:flex;align-items:center;justify-content:center;font-size:18px;font-family:monospace;border:2px solid rgba(255,255,255,.2);}
+.kpi-emp-name{font-size:10px;color:#ffd700;}
+.kpi-emp-role{font-size:7px;color:#888;margin-top:4px;}
+.kpi-emp-skill{font-size:7px;color:#7090ff;margin-top:4px;}
+.kpi-list{padding:12px;display:flex;flex-direction:column;gap:8px;overflow-y:auto;}
+.kpi-option{font-family:'Press Start 2P',monospace;background:#000024;border:2px solid #2a2a4a;padding:14px;cursor:pointer;width:100%;text-align:left;transition:border-color .1s;position:relative;touch-action:manipulation;}
+.kpi-option:hover,.kpi-option:active{border-color:#e8b86d;background:#0a0a40;}
+.kpi-option.selected{border-color:#32cd32;background:#001a00;}
+.kpi-option-name{font-size:9px;color:#fff;margin-bottom:8px;line-height:1.6;}
+.kpi-option-reward{font-size:7px;color:#32cd32;margin-bottom:4px;}
+.kpi-option-chance{font-size:7px;color:#7090ff;}
+.kpi-selected-badge{font-size:7px;color:#32cd32;margin-top:6px;}
+.kpi-overview{padding:8px;display:flex;flex-direction:column;gap:4px;overflow-y:auto;}
+.kpi-emp-row{background:#000024;border:2px solid #2a2a4a;padding:14px 12px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:border-color .1s;min-height:60px;touch-action:manipulation;}
+.kpi-emp-row:hover,.kpi-emp-row:active{border-color:#e8b86d;}
+.kpi-emp-icon{width:40px;height:40px;display:flex;align-items:center;justify-content:center;font-size:16px;font-family:monospace;border:2px solid rgba(255,255,255,.2);flex-shrink:0;}
+.kpi-emp-details{flex:1;min-width:0;}
+.kpi-emp-n{font-size:9px;color:#fff;}
+.kpi-emp-kpi{font-size:7px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.kpi-emp-kpi.assigned{color:#32cd32;}
+.kpi-emp-kpi.missing{color:#ff8c00;}
+.kpi-arrow{font-size:10px;color:#e8b86d;}
+.kpi-actions{padding:12px;flex-shrink:0;}
+
+/* ── HIRE SCREEN ──────────────────────────────────────── */
+.hire-screen{background:#000014;}
+.hire-info{padding:10px 16px;font-size:7px;color:#888;background:#000024;border-bottom:2px solid #2a2a4a;flex-shrink:0;}
+.hire-pool{padding:8px;display:flex;flex-direction:column;gap:8px;overflow-y:auto;}
+.candidate-card{background:#000024;border:2px solid #2a2a4a;padding:14px;display:flex;gap:12px;align-items:flex-start;}
+.candidate-portrait{width:52px;height:52px;display:flex;align-items:center;justify-content:center;font-size:20px;font-family:monospace;border:2px solid rgba(255,255,255,.2);flex-shrink:0;}
+.candidate-info{flex:1;min-width:0;}
+.candidate-name{font-size:9px;color:#fff;}
+.candidate-title{font-size:7px;color:#888;margin-top:4px;}
+.candidate-stats{font-size:7px;color:#7090ff;margin-top:6px;}
+.candidate-traits{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;}
+.trait-pill{font-size:6px;padding:3px 6px;background:#1a1a3a;border:1px solid #3a3a5a;color:#e8b86d;}
+.candidate-cost{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;}
+.cost-salary{font-size:7px;color:#32cd32;}
+.cost-upfront{font-size:6px;color:#888;}
+
+/* ── EVENT / BATTLE SCREEN ────────────────────────────── */
+.event-screen{background:#000;display:flex;flex-direction:column;}
+.battle-top{display:flex;background:#000024;border-bottom:3px solid #e8b86d;flex-shrink:0;}
+.battle-company,.battle-employee{flex:1;padding:12px;}
+.battle-company{border-right:2px solid #2a2a4a;}
+.battle-company-name{font-size:9px;color:#ffd700;margin-bottom:8px;}
+.battle-emp-name{font-size:9px;color:#7090ff;margin-bottom:4px;}
+.battle-emp-role{font-size:6px;color:#888;margin-bottom:8px;}
+.battle-stat{display:flex;align-items:center;gap:6px;margin-bottom:6px;}
+.battle-stat span{font-size:6px;color:#888;width:40px;flex-shrink:0;text-align:right;}
+.battle-stat span:last-child{width:24px;text-align:left;}
+.battle-bar{flex:1;height:6px;background:#1a1a3a;border:1px solid #333;}
+.battle-fill{height:100%;transition:width .4s;}
+.battle-fill.culture{background:#7090ff;}
+.battle-fill.budget{background:#32cd32;}
+.battle-fill.morale{background:#32cd32;}
+.battle-fill.burnout{background:#ff4444;}
+.battle-fill.morale.low,.battle-fill.morale.critical{background:#ff4444;}
+.battle-fill.culture.low{background:#ff8c00;}
+.battle-fill.culture.critical{background:#ff4444;}
+.event-box{background:#000024;border-bottom:3px solid #e8b86d;padding:16px;flex-shrink:0;}
+.event-type-badge{font-size:10px;color:#ffd700;margin-bottom:10px;}
+.event-description{font-size:9px;color:#ddd;line-height:1.8;}
+.event-counter{font-size:7px;color:#555;margin-top:10px;}
+.choices-box{padding:12px;display:flex;flex-direction:column;gap:8px;overflow-y:auto;flex:1;}
+.choices-title{font-size:8px;color:#e8b86d;margin-bottom:4px;}
+.choice-btn{font-family:'Press Start 2P',monospace;font-size:9px;padding:14px 14px 14px 24px;background:#000024;border:2px solid #2a2a4a;color:#ddd;cursor:pointer;width:100%;text-align:left;position:relative;transition:all .1s;touch-action:manipulation;min-height:52px;line-height:1.6;}
+.choice-btn:hover,.choice-btn:active{background:#0a0a40;border-color:#e8b86d;color:#ffd700;}
+.choice-cursor{position:absolute;left:8px;top:50%;transform:translateY(-50%);opacity:0;color:#ffd700;transition:opacity .1s;}
+.choice-btn:hover .choice-cursor,.choice-btn:active .choice-cursor{opacity:1;}
+.result-display{padding:16px;border:3px solid #333;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;}
+.result-display.positive{border-color:#32cd32;background:#001a00;}
+.result-display.negative{border-color:#ff4444;background:#1a0000;}
+.result-display.neutral{border-color:#e8b86d;background:#0a0a00;}
+.result-icon{font-size:24px;}
+.result-text{font-size:9px;color:#ddd;line-height:1.8;}
+
+/* ── QUARTER END ──────────────────────────────────────── */
+.quarter-end-screen{background:#000014;}
+.report-box{padding:12px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;}
+.report-section{background:#000024;border:2px solid #2a2a4a;padding:12px;}
+.report-title{font-size:10px;color:#ffd700;border-bottom:2px solid #2a2a4a;padding-bottom:8px;margin-bottom:10px;}
+.report-kpi-grid{display:flex;flex-direction:column;gap:6px;}
+.report-kpi-row{display:flex;align-items:center;gap:8px;padding:6px;font-size:7px;}
+.report-kpi-row.met{background:#001a00;border-left:3px solid #32cd32;}
+.report-kpi-row.missed{background:#1a0000;border-left:3px solid #ff4444;}
+.report-emp{width:52px;flex-shrink:0;color:#aaa;}
+.report-kpi-name{flex:1;color:#888;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.report-kpi-status{white-space:nowrap;color:#32cd32;}
+.report-kpi-row.missed .report-kpi-status{color:#ff4444;}
+.report-kpi-summary{font-size:9px;color:#ffd700;margin-top:10px;text-align:right;}
+.report-fin-row{font-size:8px;padding:6px 0;border-bottom:1px solid #1a1a3a;color:#aaa;line-height:1.6;}
+.report-fin-row.good{color:#32cd32;}
+.report-fin-row.bad{color:#ff4444;}
+.log-item{font-size:7px;padding:4px 0;border-bottom:1px solid #1a1a2a;color:#888;line-height:1.6;}
+.log-item.success{color:#32cd32;}
+.log-item.fail{color:#ff4444;}
+.log-item.info{color:#7090ff;}
+.log-item.revenue{color:#ffd700;}
+.log-item.warn{color:#ff8c00;}
+.quarter-end-actions{padding:12px;flex-shrink:0;}
+
+/* ── GAME OVER ────────────────────────────────────────── */
+.game-over-screen{background:#000;justify-content:center;align-items:center;}
+.go-content{display:flex;flex-direction:column;align-items:center;gap:24px;padding:32px;}
+.go-title{font-size:clamp(24px,8vw,40px);color:#ff4444;text-shadow:4px 4px 0 #8b0000;animation:pulse-glow-red 1.5s ease-in-out infinite alternate;}
+@keyframes pulse-glow-red{0%{text-shadow:4px 4px 0 #8b0000;}100%{text-shadow:4px 4px 0 #8b0000,0 0 20px #ff4444;}}
+.go-message{font-size:9px;color:#ff8c00;text-align:center;line-height:1.8;max-width:300px;}
+.go-stats{font-size:8px;color:#888;text-align:center;display:flex;flex-direction:column;gap:8px;}
+
+/* ── VICTORY ──────────────────────────────────────────── */
+.victory-screen{background:#000;justify-content:center;align-items:center;}
+.victory-content{display:flex;flex-direction:column;align-items:center;gap:24px;padding:32px;}
+.victory-title{font-size:clamp(24px,8vw,40px);color:#ffd700;text-shadow:4px 4px 0 #8b6914;animation:pulse-glow 1.5s ease-in-out infinite alternate;}
+.victory-sub{font-size:9px;color:#e8b86d;text-align:center;}
+.victory-stats{font-size:8px;color:#32cd32;text-align:center;display:flex;flex-direction:column;gap:8px;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ═══════════════════════════════════════════════════
+// CONSTANTS
+// ═══════════════════════════════════════════════════
+
+const ROLES = {
+  developer: {
+    name:'Developer', icon:'</>',
+    color:'#2748a0',
+    titles:['Junior Dev','Developer','Senior Dev','Staff Engineer','Principal Engineer'],
+    kpis:[
+      {name:'Close 20 Story Points',revenue:15000},
+      {name:'Fix 15 Production Bugs',revenue:10000},
+      {name:'Ship Feature on Time',revenue:25000},
+    ]
+  },
+  designer: {
+    name:'Designer', icon:'✦',
+    color:'#9c1360',
+    titles:['Jr. Designer','Designer','Senior Designer','Lead Designer','Design Director'],
+    kpis:[
+      {name:'Complete 8 Design Deliverables',revenue:12000},
+      {name:'Improve UX Score 15%',revenue:20000},
+      {name:'Redesign 3 Key User Flows',revenue:18000},
+    ]
+  },
+  sales: {
+    name:'Sales Rep', icon:'$',
+    color:'#1565c0',
+    titles:['Sales Coord','Account Exec','Sr. Account Exec','Sales Manager','VP of Sales'],
+    kpis:[
+      {name:'Generate 20 Qualified Leads',revenue:10000},
+      {name:'Close $50K New Business',revenue:50000},
+      {name:'Close 5 New Deals',revenue:35000},
+    ]
+  },
+  hr: {
+    name:'HR Specialist', icon:'♥',
+    color:'#1b5e20',
+    titles:['HR Coordinator','HR Specialist','HR Manager','Sr. HR Manager','VP of People'],
+    kpis:[
+      {name:'Fill 2 Open Roles',revenue:8000},
+      {name:'Improve Retention 10%',revenue:15000},
+      {name:'Run 3 Training Programs',revenue:5000},
+    ]
+  },
+  marketing: {
+    name:'Marketer', icon:'◉',
+    color:'#e65100',
+    titles:['Mktg Coordinator','Mktg Manager','Sr. Mktg Manager','Mktg Director','CMO'],
+    kpis:[
+      {name:'Launch 2 Campaigns',revenue:20000},
+      {name:'Generate 500 MQLs',revenue:15000},
+      {name:'Grow Social 25%',revenue:10000},
+    ]
+  },
+  analyst: {
+    name:'Analyst', icon:'∑',
+    color:'#4527a0',
+    titles:['Jr. Analyst','Analyst','Senior Analyst','Lead Analyst','Head of Analytics'],
+    kpis:[
+      {name:'Deliver 6 Key Reports',revenue:8000},
+      {name:'Identify 3 Cost Savings',revenue:20000},
+      {name:'Improve Data Accuracy 20%',revenue:12000},
+    ]
+  }
+};
+
+const TRAITS = [
+  {id:'hardworker', name:'Hard Worker',   desc:'+10% KPI success rate'},
+  {id:'slacker',    name:'Slacker',       desc:'-10% KPI success rate'},
+  {id:'dramatic',   name:'Drama Queen',   desc:'Higher dispute chance'},
+  {id:'peacemaker', name:'Peacemaker',    desc:'Lower dispute chance'},
+  {id:'ambitious',  name:'Ambitious',     desc:'Frequently requests promotions'},
+  {id:'loyal',      name:'Loyal',         desc:'Resists poaching attempts'},
+  {id:'mercenary',  name:'Mercenary',     desc:'Frequently requests raises'},
+  {id:'mentor',     name:'Natural Mentor',desc:'Boosts juniors around them'},
+  {id:'lone_wolf',  name:'Lone Wolf',     desc:'+Skill, -Teamwork'},
+  {id:'team_player',name:'Team Player',   desc:'+Teamwork bonus events'},
+];
+
+const FIRST_NAMES=['Alex','Jordan','Sam','Casey','Morgan','Riley','Taylor','Quinn','Avery','Blake','Charlie','Dana','Drew','Emery','Finley','Hayden','Jamie','Kendall','Lee','Logan','Maya','Noah','Paige','Reese','Sage','Skyler','Tatum','Val','Winter','Zion','Aria','Bryce','Cameron','Devon','Evan','Frances','Gray','Harper','Ira','Jules'];
+const LAST_NAMES=['Chen','Kim','Park','Smith','Johnson','Williams','Brown','Jones','Garcia','Miller','Davis','Wilson','Moore','Taylor','Anderson','Thomas','Jackson','White','Harris','Martin','Thompson','Young','Allen','King','Wright','Scott','Green','Baker','Adams','Nelson','Carter','Mitchell','Perez','Roberts','Turner','Phillips','Campbell','Evans','Rivera','Gomez'];
+
+// ═══════════════════════════════════════════════════
+// GAME STATE
+// ═══════════════════════════════════════════════════
+
+let G = {screen:'TITLE'};
+
+function initGame(companyName, playerName) {
+  G = {
+    screen:'DASHBOARD',
+    company:{name:companyName,budget:300000,revenue:0,totalRevenue:0,cultureScore:75,companyLevel:1,quarterRevenue:0},
+    playerName,
+    employees:[],
+    quarter:1, year:1,
+    pendingEvents:[],
+    currentEvent:null,
+    selectedEmployee:null,
+    eventQueue:[],
+    quarterLog:[],
+    hirePool:[],
+    kpisAssigned:false,
+    quarterSimulated:false,
+    nextId:1,
+    peakTeamSize:3,
+    gameOverReason:'',
+  };
+  ['developer','designer','sales'].forEach(r => G.employees.push(generateEmployee(r,1)));
+  render();
+}
+
+function generateEmployee(role, level) {
+  const name=`${rnd(FIRST_NAMES)} ${rnd(LAST_NAMES)}`;
+  const base={developer:{skill:7,morale:7,stress:2,teamwork:5,ambition:6},designer:{skill:6,morale:8,stress:2,teamwork:6,ambition:6},sales:{skill:5,morale:8,stress:3,teamwork:7,ambition:8},hr:{skill:6,morale:8,stress:2,teamwork:9,ambition:5},marketing:{skill:6,morale:7,stress:3,teamwork:7,ambition:7},analyst:{skill:8,morale:6,stress:3,teamwork:5,ambition:6}};
+  const stats={...base[role]};
+  for(const k of Object.keys(stats)) stats[k]=clamp(stats[k]+ri(-2,2)+(level-1),1,10);
+  const numTraits=Math.random()<0.4?2:1;
+  const traits=[...TRAITS].sort(()=>Math.random()-.5).slice(0,numTraits).map(t=>t.id);
+  const salBase={developer:85000,designer:75000,sales:65000,hr:70000,marketing:72000,analyst:80000};
+  const salary=salBase[role]+(level-1)*18000+ri(0,8000);
+  return {id:G.nextId++,name,role,level,title:ROLES[role].titles[level-1],stats,salary,kpi:null,kpiProgress:0,kpiMet:false,traits,relationships:[],burnout:0,tenure:0,history:[`Joined ${G.company.name}`],active:true};
+}
+
+function rnd(arr){return arr[Math.floor(Math.random()*arr.length)];}
+function ri(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function getEmployee(id){return G.employees.find(e=>e.id===id);}
+
+// ═══════════════════════════════════════════════════
+// EVENT DEFINITIONS
+// ═══════════════════════════════════════════════════
+
+const EVENTS=[
+  {
+    type:'RAISE_REQUEST', icon:'💰', title:'RAISE REQUEST',
+    desc:(e)=>`${e.name.split(' ')[0]} has formally requested a ${ri(10,20)}% salary increase, citing strong recent performance.`,
+    cond:(e)=>e.tenure>1&&(e.stats.morale<7||e.traits.includes('mercenary')),
+    choices:[
+      {text:'Grant 15% Raise',     fx:(e)=>{ e.salary=Math.floor(e.salary*1.15); e.stats.morale=clamp(e.stats.morale+2,1,10); G.company.budget-=Math.floor(e.salary*.15*4); return{t:'positive',d:`${firstName(e)} is thrilled! Morale +2. Annual cost +$${Math.floor(e.salary*.15).toLocaleString()}`}; }},
+      {text:'Grant 8% Raise',      fx:(e)=>{ e.salary=Math.floor(e.salary*1.08); e.stats.morale=clamp(e.stats.morale+1,1,10); G.company.budget-=Math.floor(e.salary*.08*4); return{t:'neutral',d:`${firstName(e)} accepts. Morale +1.`}; }},
+      {text:'Deny — Not This Year',fx:(e)=>{ e.stats.morale=clamp(e.stats.morale-2,1,10); e.burnout+=15; return{t:'negative',d:`${firstName(e)} is unhappy. Morale -2. Burnout +15.`}; }},
+    ]
+  },
+  {
+    type:'DISPUTE', icon:'⚔️', title:'WORKPLACE DISPUTE',
+    desc:(e,t)=>`${firstName(e)} and ${t?firstName(t):'a colleague'} are in open conflict. Team morale is suffering.`,
+    cond:(e)=>G.employees.filter(x=>x.active&&x.id!==e.id).length>0&&(e.stats.stress>5||e.traits.includes('dramatic')),
+    choices:[
+      {text:'Mediation Session ($2K)',fx:(e,t)=>{ e.stats.stress=clamp(e.stats.stress-2,1,10); if(t){t.stats.stress=clamp(t.stats.stress-2,1,10);t.stats.teamwork=clamp(t.stats.teamwork+1,1,10);} e.stats.teamwork=clamp(e.stats.teamwork+1,1,10); G.company.cultureScore=clamp(G.company.cultureScore+3,0,100); G.company.budget-=2000; return{t:'positive',d:`Tensions ease. Stress -2 each. Teamwork +1. Culture +3.`}; }},
+      {text:'Separate the Teams',   fx:(e,t)=>{ e.stats.stress=clamp(e.stats.stress-1,1,10); G.company.cultureScore=clamp(G.company.cultureScore-2,0,100); return{t:'neutral',d:`Short-term fix. Culture -2. Stress -1.`}; }},
+      {text:'Let Them Sort It Out', fx:(e,t)=>{ if(Math.random()>.5){e.stats.teamwork=clamp(e.stats.teamwork+2,1,10);if(t)t.stats.teamwork=clamp(t.stats.teamwork+2,1,10);return{t:'positive',d:`They resolved it! Teamwork +2 each.`};}else{e.stats.morale=clamp(e.stats.morale-2,1,10);if(t)t.stats.morale=clamp(t.stats.morale-2,1,10);G.company.cultureScore=clamp(G.company.cultureScore-5,0,100);return{t:'negative',d:`It escalated badly. Morale -2 each. Culture -5.`};} }},
+    ]
+  },
+  {
+    type:'HR_VIOLATION', icon:'⚠️', title:'HR VIOLATION FILED',
+    desc:(e)=>`A formal HR complaint has been filed involving ${firstName(e)}. This requires immediate attention from you.`,
+    cond:(e)=>e.stats.teamwork<4||e.traits.includes('dramatic'),
+    choices:[
+      {text:'Launch Formal Investigation',fx:(e)=>{ e.stats.morale=clamp(e.stats.morale-3,1,10); G.company.cultureScore=clamp(G.company.cultureScore+5,0,100); G.company.budget-=5000; return{t:'neutral',d:`Investigation underway. Culture +5 (process followed). Cost: $5,000.`}; }},
+      {text:'Verbal Warning + Coaching', fx:(e)=>{ e.stats.teamwork=clamp(e.stats.teamwork+1,1,10); G.company.cultureScore=clamp(G.company.cultureScore+2,0,100); return{t:'neutral',d:`Warning issued. Culture +2.`}; }},
+      {text:'Dismiss the Complaint',     fx:(e)=>{ G.company.cultureScore=clamp(G.company.cultureScore-10,0,100); const r=G.employees.find(x=>x.active&&x.id!==e.id); if(r)r.stats.morale=clamp(r.stats.morale-3,1,10); return{t:'negative',d:`Dangerous. Culture -10. Reporter demoralized.`}; }},
+    ]
+  },
+  {
+    type:'BURNOUT', icon:'🔥', title:'BURNOUT WARNING',
+    desc:(e)=>`${firstName(e)} is showing severe burnout signs — exhausted, disengaged, and making mistakes.`,
+    cond:(e)=>e.burnout>60,
+    choices:[
+      {text:'Paid Mental Health Leave',fx:(e)=>{ e.burnout=clamp(e.burnout-50,0,100); e.stats.morale=clamp(e.stats.morale+3,1,10); e.stats.stress=clamp(e.stats.stress-3,1,10); G.company.budget-=3000; return{t:'positive',d:`They return refreshed! Burnout -50, Morale +3, Stress -3.`}; }},
+      {text:'Reduce Their Workload',   fx:(e)=>{ e.burnout=clamp(e.burnout-25,0,100); e.stats.stress=clamp(e.stats.stress-2,1,10); e.kpiProgress=Math.max(0,e.kpiProgress-20); return{t:'neutral',d:`Burnout -25, Stress -2. KPI progress reduced.`}; }},
+      {text:'Push Through It',         fx:(e)=>{ e.burnout+=20; if(e.burnout>=100){e.active=false;return{t:'negative',d:`${firstName(e)} QUIT due to complete burnout!`};}return{t:'negative',d:`${firstName(e)} pushes on. Burnout now ${e.burnout}. This won't last.`}; }},
+    ]
+  },
+  {
+    type:'POACH', icon:'🎯', title:'TALENT RAID!',
+    desc:(e)=>`TechCorp is aggressively recruiting ${firstName(e)}! They've offered a 30% raise and a senior title.`,
+    cond:(e)=>e.level>=2&&e.stats.morale<7&&!e.traits.includes('loyal'),
+    choices:[
+      {text:'Counter: 25% Raise + Promo',fx:(e)=>{ const diff=Math.floor(e.salary*.25); e.salary+=diff; G.company.budget-=diff*4; if(e.level<5){e.level++;e.title=ROLES[e.role].titles[e.level-1];} e.stats.morale=clamp(e.stats.morale+3,1,10); return{t:'positive',d:`${firstName(e)} stays! Promoted + 25% raise. Morale +3.`}; }},
+      {text:'Match Salary Only (20%)',  fx:(e)=>{ const diff=Math.floor(e.salary*.20); e.salary+=diff; G.company.budget-=diff*4; e.stats.morale=clamp(e.stats.morale+1,1,10); return{t:'neutral',d:`${firstName(e)} stays for now. Still at risk next quarter.`}; }},
+      {text:'Wish Them Well',           fx:(e)=>{ e.active=false; G.company.cultureScore=clamp(G.company.cultureScore-3,0,100); return{t:'negative',d:`${firstName(e)} left for TechCorp. Culture -3.`}; }},
+    ]
+  },
+  {
+    type:'BREAKTHROUGH', icon:'⭐', title:'BREAKTHROUGH!',
+    desc:(e)=>`${firstName(e)} had a major win this quarter! Their exceptional work is earning attention company-wide.`,
+    cond:(e)=>e.stats.skill>=7&&e.stats.morale>=7,
+    choices:[
+      {text:'Celebrate Publicly',     fx:(e)=>{ e.stats.morale=clamp(e.stats.morale+2,1,10); G.company.cultureScore=clamp(G.company.cultureScore+5,0,100); G.company.quarterRevenue+=10000; G.employees.filter(x=>x.active&&x.id!==e.id).forEach(x=>x.stats.morale=clamp(x.stats.morale+1,1,10)); return{t:'positive',d:`Team inspired! Morale +2, team morale +1, culture +5, +$10K.`}; }},
+      {text:'Give Spot Bonus ($5K)',  fx:(e)=>{ e.stats.morale=clamp(e.stats.morale+3,1,10); G.company.budget-=5000; G.company.quarterRevenue+=8000; return{t:'positive',d:`${firstName(e)} is ecstatic! Morale +3. Cost: $5,000.`}; }},
+      {text:'Acknowledge Privately',  fx:(e)=>{ e.stats.morale=clamp(e.stats.morale+1,1,10); G.company.quarterRevenue+=5000; return{t:'neutral',d:`${firstName(e)} appreciates the note. Morale +1.`}; }},
+    ]
+  },
+  {
+    type:'PROMOTION_REQUEST', icon:'📈', title:'PROMOTION REQUEST',
+    desc:(e)=>`${firstName(e)} has formally requested a promotion to ${ROLES[e.role].titles[Math.min(e.level,4)]}. Their record supports the ask.`,
+    cond:(e)=>e.tenure>=3&&e.stats.ambition>=7&&e.level<5,
+    choices:[
+      {text:'Approve Promotion',       fx:(e)=>{ if(e.level<5){e.level++;e.title=ROLES[e.role].titles[e.level-1];e.salary=Math.floor(e.salary*1.12);e.stats.skill=clamp(e.stats.skill+1,1,10);e.stats.morale=clamp(e.stats.morale+3,1,10);} e.history.push(`Promoted to ${e.title}`); return{t:'positive',d:`Promoted to ${e.title}! Morale +3, Skill +1.`}; }},
+      {text:'Defer — Next Quarter',    fx:(e)=>{ e.stats.morale=clamp(e.stats.morale-1,1,10); return{t:'neutral',d:`Deferred. Morale -1. They'll ask again.`}; }},
+      {text:'Deny — Not Ready Yet',    fx:(e)=>{ e.stats.morale=clamp(e.stats.morale-3,1,10); e.burnout+=10; return{t:'negative',d:`Denied. Morale -3. Burnout +10. Poach risk rises.`}; }},
+    ]
+  },
+  {
+    type:'MENTORSHIP', icon:'🎓', title:'MENTORSHIP OFFER',
+    desc:(e)=>`${firstName(e)} has volunteered to run a mentorship program for junior team members.`,
+    cond:(e)=>e.level>=3&&e.traits.includes('mentor'),
+    choices:[
+      {text:'Fund the Program ($2K)',  fx:(e)=>{ e.stats.morale=clamp(e.stats.morale+1,1,10); G.company.budget-=2000; G.company.cultureScore=clamp(G.company.cultureScore+8,0,100); const jr=G.employees.filter(x=>x.active&&x.level<e.level&&x.id!==e.id); jr.forEach(j=>{j.stats.skill=clamp(j.stats.skill+1,1,10);j.stats.morale=clamp(j.stats.morale+1,1,10);}); return{t:'positive',d:`Culture +8! Juniors gain Skill +1, Morale +1.`}; }},
+      {text:'Allow Informally',        fx:(e)=>{ G.company.cultureScore=clamp(G.company.cultureScore+3,0,100); G.employees.filter(x=>x.active&&x.level<e.level&&x.id!==e.id).forEach(j=>j.stats.skill=clamp(j.stats.skill+1,1,10)); return{t:'positive',d:`Culture +3. Juniors gain Skill +1.`}; }},
+    ]
+  },
+  {
+    type:'TRAINING_REQUEST', icon:'📚', title:'TRAINING REQUEST',
+    desc:(e)=>`${firstName(e)} wants to attend a ${rnd(['conference','bootcamp','certification course','workshop'])} to upskill.`,
+    cond:(e)=>e.stats.ambition>=6,
+    choices:[
+      {text:'Fully Fund ($4,000)',     fx:(e)=>{ e.stats.skill=clamp(e.stats.skill+2,1,10); e.stats.morale=clamp(e.stats.morale+1,1,10); G.company.budget-=4000; return{t:'positive',d:`Skill +2, Morale +1. Cost: $4,000.`}; }},
+      {text:'Partial Fund ($2,000)',   fx:(e)=>{ e.stats.skill=clamp(e.stats.skill+1,1,10); G.company.budget-=2000; return{t:'neutral',d:`Skill +1. Cost: $2,000.`}; }},
+      {text:'Decline — Budget Tight',  fx:(e)=>{ e.stats.morale=clamp(e.stats.morale-1,1,10); return{t:'negative',d:`Morale -1. ${firstName(e)} is disappointed.`}; }},
+    ]
+  },
+  {
+    type:'RESIGNATION', icon:'🚪', title:'RESIGNATION NOTICE',
+    desc:(e)=>`${firstName(e)} has submitted a 2-week notice. Their morale has been dangerously low.`,
+    cond:(e)=>e.stats.morale<=3||e.burnout>=90,
+    choices:[
+      {text:'Emergency Counter-Offer', fx:(e)=>{ if(Math.random()>.4){const d=Math.floor(e.salary*.20);e.salary+=d;G.company.budget-=d*4;e.stats.morale=clamp(e.stats.morale+2,1,10);e.burnout=clamp(e.burnout-30,0,100);return{t:'positive',d:`${firstName(e)} stays! 20% raise, Morale +2, Burnout -30.`};}else{e.active=false;return{t:'negative',d:`${firstName(e)} declines and walks out. The decision was final.`};} }},
+      {text:'Accept, Offboard Gracefully',fx:(e)=>{ e.active=false; G.company.cultureScore=clamp(G.company.cultureScore+2,0,100); return{t:'neutral',d:`${firstName(e)} leaves on good terms. Culture +2.`}; }},
+      {text:'Accept, Terminate Now',   fx:(e)=>{ e.active=false; G.company.cultureScore=clamp(G.company.cultureScore-5,0,100); return{t:'negative',d:`${firstName(e)} exits abruptly. Culture -5. Team is rattled.`}; }},
+    ]
+  },
+];
+
+function firstName(e){return e.name.split(' ')[0];}
+
+// ═══════════════════════════════════════════════════
+// QUARTER SIMULATION
+// ═══════════════════════════════════════════════════
+
+function simulateQuarter() {
+  G.quarterLog=[];
+  G.company.quarterRevenue=0;
+  G.eventQueue=[];
+
+  const active=G.employees.filter(e=>e.active);
+
+  for(const emp of active){
+    emp.tenure++;
+    if(!emp.kpi){
+      G.quarterLog.push({type:'warn',text:`${emp.name} had no KPI — no revenue generated.`});
+      emp.kpiMet=false;
+      emp.stats.morale=clamp(emp.stats.morale-1,1,10);
+      continue;
+    }
+    let chance=50;
+    chance+=(emp.stats.skill-5)*5;
+    chance+=(emp.stats.morale-5)*3;
+    chance-=(emp.stats.stress-3)*4;
+    chance-=emp.burnout*.3;
+    if(emp.traits.includes('hardworker')) chance+=10;
+    if(emp.traits.includes('slacker')) chance-=10;
+    chance=clamp(chance,5,95);
+    const roll=Math.random()*100;
+    emp.kpiMet=roll<chance;
+    if(emp.kpiMet){
+      emp.kpiProgress=100;
+      G.company.quarterRevenue+=emp.kpi.revenue;
+      emp.stats.morale=clamp(emp.stats.morale+1,1,10);
+      emp.stats.stress=clamp(emp.stats.stress-1,1,10);
+      emp.burnout=clamp(emp.burnout-5,0,100);
+      G.quarterLog.push({type:'success',text:`${emp.name} hit their KPI! +$${emp.kpi.revenue.toLocaleString()}`});
+    } else {
+      emp.kpiProgress=Math.floor(roll/chance*100);
+      emp.stats.morale=clamp(emp.stats.morale-1,1,10);
+      emp.stats.stress=clamp(emp.stats.stress+1,1,10);
+      emp.burnout+=10;
+      G.quarterLog.push({type:'fail',text:`${emp.name} missed KPI (${emp.kpiProgress}% complete).`});
+    }
+  }
+
+  const totalSalary=active.reduce((s,e)=>s+e.salary,0);
+  const qSalary=Math.floor(totalSalary/4);
+  G.company.budget-=qSalary;
+  G.company.budget+=G.company.quarterRevenue;
+  G.company.totalRevenue+=G.company.quarterRevenue;
+  G.quarterLog.push({type:'fail',text:`Salaries paid: -$${qSalary.toLocaleString()}`});
+  G.quarterLog.push({type:'revenue',text:`Revenue this quarter: +$${G.company.quarterRevenue.toLocaleString()}`});
+
+  generateEvents();
+  G.peakTeamSize=Math.max(G.peakTeamSize||0,active.length);
+  G.quarterSimulated=true;
+}
+
+function generateEvents(){
+  const active=G.employees.filter(e=>e.active);
+  const events=[];
+  for(const emp of active){
+    for(const ed of EVENTS){
+      try{
+        if(!ed.cond(emp)) continue;
+        const urgency=ed.type==='RESIGNATION'?1.0:ed.type==='BURNOUT'&&emp.burnout>80?0.9:ed.type==='BREAKTHROUGH'?0.3:0.45;
+        if(Math.random()<urgency){
+          const others=G.employees.filter(e=>e.active&&e.id!==emp.id);
+          const target=others.length?others[Math.floor(Math.random()*others.length)]:null;
+          events.push({type:ed.type,icon:ed.icon,title:ed.title,description:ed.desc(emp,target),employeeId:emp.id,targetId:target?.id,choices:ed.choices,resolved:false});
+          break;
+        }
+      }catch(e){}
+    }
+  }
+  G.eventQueue=events.sort(()=>Math.random()-.5).slice(0,6);
+}
+
+// ═══════════════════════════════════════════════════
+// PIXEL ART RENDERER
+// ═══════════════════════════════════════════════════
+
+const PALETTES={
+  developer:{body:'#2748a0',pants:'#1e293b',hair:'#5c3317',skin:'#f5cba7',accent:'#94a3b8',detail:'#ffffff'},
+  designer:  {body:'#ad1457',pants:'#4a148c',hair:'#f0c040',skin:'#f5cba7',accent:'#ff80ab',detail:'#ff5722'},
+  sales:     {body:'#1565c0',pants:'#212121',hair:'#3e2723',skin:'#d4a574',accent:'#ffd700',detail:'#1565c0'},
+  hr:        {body:'#2e7d32',pants:'#1b5e20',hair:'#4e342e',skin:'#f5cba7',accent:'#a5d6a7',detail:'#ffffff'},
+  marketing: {body:'#e65100',pants:'#bf360c',hair:'#880e4f',skin:'#f5cba7',accent:'#ffcc02',detail:'#ff5722'},
+  analyst:   {body:'#4527a0',pants:'#1a237e',hair:'#212121',skin:'#f5cba7',accent:'#ce93d8',detail:'#ffffff'},
+};
+
+function drawSprite(canvas, role, scale=3){
+  const ctx=canvas.getContext('2d');
+  const p=PALETTES[role]||PALETTES.developer;
+  const s=scale;
+  const W=16,H=22;
+  canvas.width=W*s; canvas.height=H*s;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  function px(x,y,w,h,c){
+    if(c==='transparent'||!c)return;
+    ctx.fillStyle=c;
+    ctx.fillRect(x*s,y*s,(w||1)*s,(h||1)*s);
+  }
+
+  // Hair
+  px(4,0,8,1,p.hair);
+  px(3,1,10,1,p.hair);
+  px(2,2,12,1,p.hair);
+
+  // Designer beret
+  if(role==='designer'){
+    px(2,0,12,2,p.accent);
+    px(1,1,1,1,p.accent);
+    px(13,1,1,1,p.accent);
+    px(4,0,1,1,p.detail);
+  }
+
+  // Face
+  px(3,3,10,5,p.skin);
+
+  // Eyes
+  px(5,4,2,1,'#222');
+  px(9,4,2,1,'#222');
+
+  // Developer glasses
+  if(role==='developer'){
+    px(4,4,4,2,'rgba(148,163,184,0.5)');
+    px(8,4,4,2,'rgba(148,163,184,0.5)');
+    px(7,5,2,1,'#94a3b8');
+  }
+
+  // Mouth
+  px(6,7,4,1,p.skin==='#d4a574'?'#8b4513':'#c0392b');
+
+  // Ears
+  px(2,4,1,2,p.skin);
+  px(13,4,1,2,p.skin);
+
+  // Neck
+  px(7,8,2,2,p.skin);
+
+  // Body/shirt
+  px(1,10,14,6,p.body);
+
+  // Collar
+  px(6,10,4,2,'#ffffff30');
+
+  // Arms
+  px(0,10,2,5,p.body);
+  px(14,10,2,5,p.body);
+
+  // Hands
+  px(0,15,2,1,p.skin);
+  px(14,15,2,1,p.skin);
+
+  // Role accessories
+  if(role==='sales'){
+    // Tie
+    px(7,10,2,6,p.accent);
+    px(6,12,4,2,p.accent);
+  }
+  if(role==='analyst'){
+    // Pocket protector
+    px(3,11,2,4,p.detail);
+    px(3,11,2,1,'#bbb');
+  }
+  if(role==='hr'){
+    // Clipboard in right hand
+    px(14,11,3,4,'#f5f5dc');
+    px(15,12,1,2,'#888');
+    px(14,10,3,1,'#999');
+  }
+  if(role==='marketing'){
+    // Star/badge
+    px(3,11,3,3,p.accent);
+  }
+  if(role==='developer'){
+    // Hoodie pocket
+    px(5,13,6,2,'#1e40af');
+  }
+
+  // Pants
+  px(2,16,5,4,p.pants);
+  px(9,16,5,4,p.pants);
+
+  // Shoes
+  px(1,20,6,2,'#111827');
+  px(9,20,6,2,'#111827');
+}
+
+// ═══════════════════════════════════════════════════
+// RENDER ENGINE
+// ═══════════════════════════════════════════════════
+
+const app=document.getElementById('app');
+
+function render(){
+  switch(G.screen){
+    case 'TITLE':        renderTitle();       break;
+    case 'SETUP':        renderSetup();       break;
+    case 'DASHBOARD':    renderDashboard();   break;
+    case 'ROSTER':       renderRoster();      break;
+    case 'EMPLOYEE':     renderEmployee();    break;
+    case 'ASSIGN_KPIS':  renderAssignKPIs();  break;
+    case 'HIRE':         renderHire();        break;
+    case 'EVENT':        renderEvent();       break;
+    case 'QUARTER_END':  renderQuarterEnd();  break;
+    case 'GAME_OVER':    renderGameOver();    break;
+    case 'VICTORY':      renderVictory();     break;
+  }
+}
+
+// ── TITLE ──
+function renderTitle(){
+  app.innerHTML=`
+  <div class="screen title-screen">
+    <div class="title-stars"></div>
+    <div class="title-content">
+      <div class="pixel-logo">
+        <div class="logo-kpi">KPI</div>
+        <div class="logo-quest">QUEST</div>
+        <div class="logo-sub">A MANAGEMENT RPG</div>
+      </div>
+      <div class="title-menu">
+        <button class="ff-btn primary" onclick="G.screen='SETUP';render();">▶ NEW GAME</button>
+        <button class="ff-btn" onclick="loadGame()">▶ CONTINUE</button>
+      </div>
+      <div class="title-footer">© 2025 KPI QUEST • MANAGE. GROW. SURVIVE.</div>
+    </div>
+  </div>`;
+  setTimeout(()=>{
+    const stars=document.querySelector('.title-stars');
+    if(!stars)return;
+    for(let i=0;i<40;i++){
+      const s=document.createElement('div');
+      s.className='star';
+      s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${Math.random()*3}s;width:${Math.random()<.3?4:2}px;height:${Math.random()<.3?4:2}px;`;
+      stars.appendChild(s);
+    }
+  },0);
+}
+
+// ── SETUP ──
+function renderSetup(){
+  app.innerHTML=`
+  <div class="screen setup-screen">
+    <div class="ff-window">
+      <div class="window-title">⚔ NEW GAME SETUP</div>
+      <div class="setup-form">
+        <div class="form-group">
+          <label class="ff-label">YOUR NAME (CEO)</label>
+          <input class="ff-input" id="pName" type="text" maxlength="16" placeholder="CEO Name..." value="Alex">
+        </div>
+        <div class="form-group">
+          <label class="ff-label">COMPANY NAME</label>
+          <input class="ff-input" id="cName" type="text" maxlength="16" placeholder="Company..." value="TechVenture">
+        </div>
+        <div class="form-group">
+          <label class="ff-label">STARTING BUDGET</label>
+          <div class="ff-value">$300,000</div>
+        </div>
+        <div class="form-group">
+          <label class="ff-label">STARTING TEAM</label>
+          <div class="ff-value">3 EMPLOYEES<br><span style="color:#888;font-size:7px">Developer • Designer • Sales Rep</span></div>
+        </div>
+        <div class="form-group">
+          <label class="ff-label">WIN CONDITION</label>
+          <div class="ff-value" style="color:#7090ff;font-size:7px">Reach Year 5 with $2M+ revenue<br>& Culture Score above 50</div>
+        </div>
+        <div class="setup-actions">
+          <button class="ff-btn primary" onclick="startNewGame()">▶ BEGIN QUEST</button>
+          <button class="ff-btn" onclick="G.screen='TITLE';render()">◀ BACK</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ── DASHBOARD ──
+function renderDashboard(){
+  const active=G.employees.filter(e=>e.active);
+  const noKpi=active.filter(e=>!e.kpi).length;
+  const qSalary=Math.floor(active.reduce((s,e)=>s+e.salary,0)/4);
+  const netQ=G.company.quarterRevenue-qSalary;
+  const runway=qSalary>0?Math.floor(G.company.budget/Math.max(1,qSalary)):99;
+
+  app.innerHTML=`
+  <div class="screen dashboard-screen">
+    <div class="dashboard-header">
+      <div class="company-info">
+        <div class="company-name">${G.company.name}</div>
+        <div class="company-level">${getCompanyLevel()}</div>
+      </div>
+      <div class="quarter-info">
+        <div class="quarter-num">Q${G.quarter} Y${G.year}</div>
+        <div class="quarter-sub">YEAR ${G.year} OF 5</div>
+      </div>
+    </div>
+
+    <div class="dashboard-stats">
+      <div class="stat-card">
+        <div class="stat-label">BUDGET</div>
+        <div class="stat-value ${G.company.budget<50000?'danger':G.company.budget<150000?'warning':'good'}">$${fmt(G.company.budget)}</div>
+        <div style="font-size:6px;color:#555;margin-top:4px">${runway}Q RUNWAY</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">CULTURE</div>
+        <div class="stat-value ${G.company.cultureScore<30?'danger':G.company.cultureScore<50?'warning':'good'}">${G.company.cultureScore}/100</div>
+        <div class="stat-bar-wrap"><div class="stat-bar"><div class="stat-fill ${G.company.cultureScore<30?'critical':G.company.cultureScore<50?'low':''}" style="width:${G.company.cultureScore}%"></div></div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">TEAM SIZE</div>
+        <div class="stat-value">${active.length} EMP</div>
+        <div style="font-size:6px;color:#555;margin-top:4px">$${fmt(active.reduce((s,e)=>s+e.salary,0)/4)}/Q SALARY</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">TOTAL REV</div>
+        <div class="stat-value good">$${fmt(G.company.totalRevenue)}</div>
+        <div style="font-size:6px;color:#555;margin-top:4px">LAST Q: $${fmt(G.company.quarterRevenue)}</div>
+      </div>
+    </div>
+
+    ${noKpi>0?`<div class="alert-banner">⚠ ${noKpi} EMPLOYEE${noKpi>1?'S':''} NEED${noKpi===1?'S':''} A KPI ASSIGNED!</div>`:''}
+
+    <div class="dashboard-menu">
+      <div class="menu-title">── ACTIONS ──────────────────────</div>
+      <button class="ff-menu-btn" onclick="G.screen='ROSTER';render()">
+        <span class="menu-icon">👥</span>
+        <span class="menu-text">MANAGE TEAM</span>
+        <span class="menu-badge">${active.length} EMP</span>
+      </button>
+      <button class="ff-menu-btn" onclick="G.selectedEmployee=null;G.screen='ASSIGN_KPIS';render()">
+        <span class="menu-icon">🎯</span>
+        <span class="menu-text">ASSIGN KPIs</span>
+        <span class="menu-badge ${noKpi>0?'warn':''}">${noKpi>0?noKpi+' MISSING':'ALL SET ✓'}</span>
+      </button>
+      <button class="ff-menu-btn" onclick="openHire()">
+        <span class="menu-icon">🔍</span>
+        <span class="menu-text">HIRE STAFF</span>
+        <span class="menu-badge">OPEN</span>
+      </button>
+      <button class="ff-menu-btn primary ${G.quarterSimulated?'ready':''}" onclick="advanceQuarter()">
+        <span class="menu-icon">⏭</span>
+        <span class="menu-text">ADVANCE QUARTER</span>
+        <span class="menu-badge primary">Q${G.quarter} → ${G.quarter===4?'Y'+(G.year+1)+' Q1':'Q'+(G.quarter+1)}</span>
+      </button>
+    </div>
+
+    <div class="quick-team">
+      <div class="section-title">── TEAM STATUS ──</div>
+      <div class="quick-team-grid">
+        ${active.slice(0,4).map(emp=>`
+          <div class="quick-emp-card" onclick="G.selectedEmployee=getEmployee(${emp.id});G.screen='EMPLOYEE';render()">
+            <div class="qe-portrait" style="background:${ROLES[emp.role].color}">${ROLES[emp.role].icon}</div>
+            <div class="qe-info">
+              <div class="qe-name">${firstName(emp)}</div>
+              <div class="qe-title">${emp.title}</div>
+              <div class="qe-bars">
+                <div class="mini-bar"><div class="mini-fill morale" style="width:${emp.stats.morale*10}%"></div></div>
+                <div class="mini-bar"><div class="mini-fill burnout" style="width:${emp.burnout}%"></div></div>
+              </div>
+            </div>
+            ${!emp.kpi?'<div class="qe-alert">!</div>':''}
+          </div>
+        `).join('')}
+        ${active.length>4?`<div class="quick-emp-card more" onclick="G.screen='ROSTER';render()">+${active.length-4} MORE →</div>`:''}
+      </div>
+    </div>
+  </div>`;
+}
+
+// ── ROSTER ──
+function renderRoster(){
+  const active=G.employees.filter(e=>e.active);
+  app.innerHTML=`
+  <div class="screen roster-screen">
+    <div class="screen-header">
+      <button class="back-btn" onclick="G.screen='DASHBOARD';render()">◀</button>
+      <div class="screen-title">TEAM ROSTER</div>
+      <div class="screen-sub">${active.length} MEMBERS</div>
+    </div>
+    <div class="roster-grid">
+      ${active.map(emp=>`
+        <div class="emp-card" onclick="G.selectedEmployee=getEmployee(${emp.id});G.screen='EMPLOYEE';render()">
+          <div class="emp-portrait" style="background:${ROLES[emp.role].color}">
+            <canvas id="sp${emp.id}" width="48" height="66" style="image-rendering:pixelated"></canvas>
+          </div>
+          <div class="emp-card-body">
+            <div class="emp-name">${emp.name}</div>
+            <div class="emp-title">${emp.title}</div>
+            <div class="emp-level">LV ${emp.level} ${'★'.repeat(emp.level)}</div>
+            <div class="emp-stats-row">
+              <span class="mini-stat">SKL:${emp.stats.skill}</span>
+              <span class="mini-stat">MRL:${emp.stats.morale}</span>
+              <span class="mini-stat">STR:${emp.stats.stress}</span>
+            </div>
+            <div class="emp-kpi">
+              ${emp.kpi?`<div class="kpi-label">${emp.kpi.name}</div><div class="kpi-bar"><div class="kpi-fill ${emp.kpiMet?'met':''}" style="width:${emp.kpiProgress||0}%"></div></div>`:'<div class="no-kpi">⚠ NO KPI ASSIGNED</div>'}
+            </div>
+            <div class="emp-burnout-wrap">
+              <span class="burnout-label">BURNOUT</span>
+              <div class="burnout-bar"><div class="burnout-fill ${emp.burnout>70?'critical':emp.burnout>40?'warning':''}" style="width:${emp.burnout}%"></div></div>
+            </div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  </div>`;
+  setTimeout(()=>active.forEach(emp=>{const c=document.getElementById(`sp${emp.id}`);if(c)drawSprite(c,emp.role,3);}),0);
+}
+
+// ── EMPLOYEE DETAIL ──
+function renderEmployee(){
+  const emp=G.selectedEmployee;
+  if(!emp){G.screen='ROSTER';render();return;}
+  const traits=emp.traits.map(t=>TRAITS.find(x=>x.id===t)).filter(Boolean);
+  app.innerHTML=`
+  <div class="screen emp-detail-screen">
+    <div class="screen-header">
+      <button class="back-btn" onclick="G.screen='ROSTER';render()">◀</button>
+      <div class="screen-title">CHARACTER SHEET</div>
+      <div class="screen-sub">LV ${emp.level}</div>
+    </div>
+    <div class="char-sheet">
+      <div class="char-top">
+        <div class="char-portrait-large" style="background:${ROLES[emp.role].color}">
+          <canvas id="bigSprite" width="96" height="132" style="image-rendering:pixelated"></canvas>
+        </div>
+        <div class="char-info">
+          <div class="char-name">${emp.name}</div>
+          <div class="char-title">${emp.title}</div>
+          <div class="char-role">${ROLES[emp.role].name.toUpperCase()}</div>
+          <div class="char-salary">$${emp.salary.toLocaleString()}/yr</div>
+          <div class="char-tenure">Tenure: ${emp.tenure}Q</div>
+          <div style="font-size:7px;color:#555;margin-top:6px">KPI success est.<br>${estimateKPI(emp)}%</div>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        ${[['SKILL',emp.stats.skill,10,''],['MORALE',emp.stats.morale,10,''],['TEAMWORK',emp.stats.teamwork,10,''],['AMBITION',emp.stats.ambition,10,''],['STRESS',emp.stats.stress,10,' high-is-bad']].map(([n,v,m,cls])=>`
+          <div class="stat-row">
+            <span class="stat-name">${n}</span>
+            <div class="stat-bar-full"><div class="stat-fill-full ${v<4&&!cls?'critical':v<6&&!cls?'low':v>7&&cls?'critical':v>5&&cls?'low':''}" style="width:${v/m*100}%"></div></div>
+            <span class="stat-val">${v}/${m}</span>
+          </div>
+        `).join('')}
+        <div class="stat-row burnout-row">
+          <span class="stat-name">BURNOUT</span>
+          <div class="stat-bar-full"><div class="burnout-fill-full ${emp.burnout>70?'critical':emp.burnout>40?'warning':''}" style="width:${emp.burnout}%"></div></div>
+          <span class="stat-val">${emp.burnout}/100</span>
+        </div>
+      </div>
+
+      <div class="traits-section">
+        <div class="section-title">TRAITS</div>
+        <div class="traits-list">
+          ${traits.length?traits.map(t=>`<div class="trait-tag"><div class="trait-name">${t.name}</div><div class="trait-desc">${t.desc}</div></div>`).join(''):'<div style="font-size:7px;color:#555">No notable traits</div>'}
+        </div>
+      </div>
+
+      <div class="kpi-section">
+        <div class="section-title">CURRENT KPI</div>
+        ${emp.kpi?`
+          <div class="kpi-detail">
+            <div class="kpi-name">${emp.kpi.name}</div>
+            <div class="kpi-progress-wrap">
+              <div class="kpi-bar-full"><div class="kpi-fill-full ${emp.kpiMet?'met':''}" style="width:${emp.kpiProgress||0}%"></div></div>
+              <span class="kpi-pct">${emp.kpiProgress||0}%</span>
+            </div>
+            <div class="kpi-reward">Revenue target: $${emp.kpi.revenue.toLocaleString()}</div>
+          </div>
+        `:'<div class="no-kpi-detail">⚠ No KPI assigned this quarter.</div>'}
+      </div>
+
+      <div class="emp-actions">
+        <button class="ff-btn small" onclick="G.selectedEmployee=getEmployee(${emp.id});G.screen='ASSIGN_KPIS';render()">🎯 ASSIGN KPI</button>
+        ${emp.level<5&&emp.kpiMet?`<button class="ff-btn small success" onclick="promoteEmployee(${emp.id})">⬆ PROMOTE</button>`:''}
+        <button class="ff-btn small danger" onclick="confirmFire(${emp.id})">🚪 LET GO</button>
+      </div>
+
+      <div class="history-section">
+        <div class="section-title">HISTORY</div>
+        <div class="history-log">
+          ${emp.history.slice(-6).reverse().map(h=>`<div class="history-item">• ${h}</div>`).join('')}
+        </div>
+      </div>
+    </div>
+  </div>`;
+  setTimeout(()=>{const c=document.getElementById('bigSprite');if(c)drawSprite(c,emp.role,6);},0);
+}
+
+// ── ASSIGN KPIs ──
+function renderAssignKPIs(){
+  const active=G.employees.filter(e=>e.active);
+  const emp=G.selectedEmployee;
+  if(emp){
+    const kpis=ROLES[emp.role].kpis;
+    app.innerHTML=`
+    <div class="screen kpi-screen">
+      <div class="screen-header">
+        <button class="back-btn" onclick="G.selectedEmployee=null;renderAssignKPIs()">◀</button>
+        <div class="screen-title">ASSIGN KPI</div>
+        <div class="screen-sub">${firstName(emp)}</div>
+      </div>
+      <div class="kpi-employee-info">
+        <div class="kpi-emp-portrait" style="background:${ROLES[emp.role].color}">${ROLES[emp.role].icon}</div>
+        <div>
+          <div class="kpi-emp-name">${emp.name}</div>
+          <div class="kpi-emp-role">${emp.title}</div>
+          <div class="kpi-emp-skill">Skill:${emp.stats.skill} Morale:${emp.stats.morale} Stress:${emp.stats.stress}</div>
+        </div>
+      </div>
+      <div class="kpi-list">
+        <div class="section-title">SELECT KPI FOR Q${G.quarter}</div>
+        ${kpis.map((kpi,i)=>`
+          <button class="kpi-option ${emp.kpi?.name===kpi.name?'selected':''}" onclick="assignKPI(${emp.id},${i})">
+            <div class="kpi-option-name">${kpi.name}</div>
+            <div class="kpi-option-reward">💰 $${kpi.revenue.toLocaleString()} revenue if met</div>
+            <div class="kpi-option-chance">Est. success: ${estimateKPI(emp)}%</div>
+            ${emp.kpi?.name===kpi.name?'<div class="kpi-selected-badge">✓ CURRENTLY ASSIGNED</div>':''}
+          </button>
+        `).join('')}
+      </div>
+    </div>`;
+  } else {
+    app.innerHTML=`
+    <div class="screen kpi-screen">
+      <div class="screen-header">
+        <button class="back-btn" onclick="G.screen='DASHBOARD';render()">◀</button>
+        <div class="screen-title">ASSIGN KPIs</div>
+        <div class="screen-sub">Q${G.quarter}</div>
+      </div>
+      <div class="kpi-overview">
+        ${active.map(emp=>`
+          <div class="kpi-emp-row" onclick="G.selectedEmployee=getEmployee(${emp.id});renderAssignKPIs()">
+            <div class="kpi-emp-icon" style="background:${ROLES[emp.role].color}">${ROLES[emp.role].icon}</div>
+            <div class="kpi-emp-details">
+              <div class="kpi-emp-n">${emp.name}</div>
+              <div class="kpi-emp-kpi ${emp.kpi?'assigned':'missing'}">${emp.kpi?'✓ '+emp.kpi.name:'⚠ NOT ASSIGNED'}</div>
+            </div>
+            <div class="kpi-arrow">▶</div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="kpi-actions">
+        <button class="ff-btn primary" onclick="G.kpisAssigned=true;G.screen='DASHBOARD';render()">✓ DONE ASSIGNING</button>
+      </div>
+    </div>`;
+  }
+}
+
+// ── HIRE ──
+function renderHire(){
+  if(!G.hirePool||!G.hirePool.length) G.hirePool=genPool();
+  app.innerHTML=`
+  <div class="screen hire-screen">
+    <div class="screen-header">
+      <button class="back-btn" onclick="G.screen='DASHBOARD';render()">◀</button>
+      <div class="screen-title">RECRUITMENT</div>
+      <div class="screen-sub">$${fmt(G.company.budget)}</div>
+    </div>
+    <div class="hire-info">Upfront cost = 1 quarter of salary. Talent refreshes each quarter.</div>
+    <div class="hire-pool">
+      ${G.hirePool.map((c,i)=>`
+        <div class="candidate-card">
+          <div class="candidate-portrait" style="background:${ROLES[c.role].color}">${ROLES[c.role].icon}</div>
+          <div class="candidate-info">
+            <div class="candidate-name">${c.name}</div>
+            <div class="candidate-title">LV${c.level} ${c.title}</div>
+            <div class="candidate-stats">SKL:${c.stats.skill} MRL:${c.stats.morale} TW:${c.stats.teamwork} AMB:${c.stats.ambition}</div>
+            <div class="candidate-traits">${c.traits.map(t=>{const tr=TRAITS.find(x=>x.id===t);return tr?`<span class="trait-pill">${tr.name}</span>`:''}).join('')}</div>
+          </div>
+          <div class="candidate-cost">
+            <div class="cost-salary">$${c.salary.toLocaleString()}/yr</div>
+            <div class="cost-upfront">$${Math.floor(c.salary/4).toLocaleString()} upfront</div>
+            <button class="ff-btn small ${G.company.budget<c.salary/4?'disabled':'success'}" onclick="hireCandidate(${i})" ${G.company.budget<c.salary/4?'disabled':''}>HIRE</button>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  </div>`;
+}
+
+// ── EVENT (BATTLE SCREEN) ──
+function renderEvent(){
+  const event=G.currentEvent;
+  if(!event){G.screen='QUARTER_END';render();return;}
+  const emp=G.employees.find(e=>e.id===event.employeeId);
+  if(!emp){resolveNextEvent();return;}
+  const remaining=G.eventQueue.length;
+
+  app.innerHTML=`
+  <div class="screen event-screen">
+    <div class="battle-top">
+      <div class="battle-company">
+        <div class="battle-company-name">${G.company.name}</div>
+        <div class="battle-stat">
+          <span>CULTURE</span>
+          <div class="battle-bar"><div class="battle-fill culture ${G.company.cultureScore<30?'critical':G.company.cultureScore<50?'low':''}" style="width:${G.company.cultureScore}%"></div></div>
+          <span>${G.company.cultureScore}</span>
+        </div>
+        <div class="battle-stat">
+          <span>BUDGET</span>
+          <div class="battle-bar"><div class="battle-fill budget" style="width:${Math.min(100,G.company.budget/5000)}%"></div></div>
+          <span>$${fmt(G.company.budget)}</span>
+        </div>
+        <div style="font-size:6px;color:#555;margin-top:6px">Q${G.quarter} Y${G.year}</div>
+      </div>
+      <div class="battle-employee">
+        <div class="battle-emp-name">${emp.name}</div>
+        <div class="battle-emp-role">${emp.title}</div>
+        <div class="battle-stat">
+          <span>MORALE</span>
+          <div class="battle-bar"><div class="battle-fill morale ${emp.stats.morale<4?'critical':emp.stats.morale<6?'low':''}" style="width:${emp.stats.morale*10}%"></div></div>
+          <span>${emp.stats.morale}</span>
+        </div>
+        <div class="battle-stat">
+          <span>BURNOUT</span>
+          <div class="battle-bar"><div class="battle-fill burnout" style="width:${emp.burnout}%"></div></div>
+          <span>${emp.burnout}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="event-box">
+      <div class="event-type-badge">${event.icon} ${event.title}</div>
+      <div class="event-description">${event.description}</div>
+      ${remaining>0?`<div class="event-counter">${remaining} more event${remaining!==1?'s':''} this quarter</div>`:'<div class="event-counter">Last event this quarter</div>'}
+    </div>
+
+    <div class="choices-box">
+      <div class="choices-title">▶ YOUR RESPONSE:</div>
+      ${event.choices.map((c,i)=>`
+        <button class="choice-btn" onclick="makeChoice(${i})">
+          <span class="choice-cursor">▶</span>${c.text}
+        </button>
+      `).join('')}
+    </div>
+  </div>`;
+}
+
+// ── QUARTER END ──
+function renderQuarterEnd(){
+  const active=G.employees.filter(e=>e.active);
+  const met=active.filter(e=>e.kpiMet).length;
+  const total=active.filter(e=>e.kpi).length;
+  const qSalary=Math.floor(active.reduce((s,e)=>s+e.salary,0)/4);
+
+  app.innerHTML=`
+  <div class="screen quarter-end-screen">
+    <div class="screen-header">
+      <div class="screen-title">Q${G.quarter} REPORT</div>
+      <div class="screen-sub">YEAR ${G.year}</div>
+    </div>
+    <div class="report-box">
+      <div class="report-section">
+        <div class="report-title">📊 KPI RESULTS</div>
+        <div class="report-kpi-grid">
+          ${active.map(emp=>`
+            <div class="report-kpi-row ${emp.kpiMet?'met':'missed'}">
+              <span class="report-emp">${firstName(emp)}</span>
+              <span class="report-kpi-name">${emp.kpi?emp.kpi.name:'No KPI set'}</span>
+              <span class="report-kpi-status">${emp.kpiMet?'✓ MET':'✗ MISS'}</span>
+            </div>
+          `).join('')}
+        </div>
+        <div class="report-kpi-summary">${met}/${total} KPIs MET — ${total?Math.floor(met/total*100):0}% hit rate</div>
+      </div>
+
+      <div class="report-section">
+        <div class="report-title">💰 FINANCIALS</div>
+        <div class="report-fin-row good">Revenue this quarter: +$${G.company.quarterRevenue.toLocaleString()}</div>
+        <div class="report-fin-row bad">Salaries paid: -$${qSalary.toLocaleString()}</div>
+        <div class="report-fin-row">Net this quarter: ${G.company.quarterRevenue-qSalary>=0?'+':''}<span style="color:${G.company.quarterRevenue-qSalary>=0?'#32cd32':'#ff4444'}">$${(G.company.quarterRevenue-qSalary).toLocaleString()}</span></div>
+        <div class="report-fin-row">Budget remaining: $${G.company.budget.toLocaleString()}</div>
+        <div class="report-fin-row">Total all-time revenue: $${G.company.totalRevenue.toLocaleString()}</div>
+      </div>
+
+      <div class="report-section">
+        <div class="report-title">📋 QUARTER LOG</div>
+        ${G.quarterLog.slice(-10).map(l=>`<div class="log-item ${l.type}">${l.text}</div>`).join('')}
+      </div>
+
+      <div class="report-section" style="background:#0a0a20;border-color:#4169e1">
+        <div class="report-title" style="color:#7090ff">💡 NEXT QUARTER</div>
+        <div style="font-size:7px;color:#888;line-height:1.8">
+          ${met/Math.max(1,total)<0.5?'⚠ KPI hit rate below 50% — consider adjusting targets or training staff.':'✓ Good KPI performance. Maintain momentum.'}
+          ${G.company.cultureScore<40?'<br>⚠ Culture score is dangerously low — HR events incoming.':''}
+          ${active.some(e=>e.burnout>60)?'<br>⚠ Some employees near burnout. Consider reducing workload.':''}
+        </div>
+      </div>
+    </div>
+    <div class="quarter-end-actions">
+      <button class="ff-btn primary" onclick="nextQuarter()">▶ NEXT QUARTER</button>
+    </div>
+  </div>`;
+}
+
+// ── GAME OVER ──
+function renderGameOver(){
+  app.innerHTML=`
+  <div class="screen game-over-screen">
+    <div class="go-content">
+      <div class="go-title">GAME OVER</div>
+      <div class="go-message">${G.gameOverReason||'Your company has failed.'}</div>
+      <div class="go-stats">
+        <div>Quarters Survived: ${(G.year-1)*4+G.quarter}</div>
+        <div>Total Revenue: $${G.company.totalRevenue.toLocaleString()}</div>
+        <div>Peak Team Size: ${G.peakTeamSize||0}</div>
+        <div>Final Culture: ${G.company.cultureScore}</div>
+      </div>
+      <button class="ff-btn primary" onclick="G.screen='TITLE';render()">▶ TRY AGAIN</button>
+    </div>
+  </div>`;
+}
+
+// ── VICTORY ──
+function renderVictory(){
+  app.innerHTML=`
+  <div class="screen victory-screen">
+    <div class="victory-content">
+      <div class="victory-title">VICTORY!</div>
+      <div class="victory-sub">${G.company.name.toUpperCase()} REACHED ENTERPRISE STATUS!</div>
+      <div class="victory-stats">
+        <div>Years in Business: ${G.year}</div>
+        <div>Total Revenue: $${G.company.totalRevenue.toLocaleString()}</div>
+        <div>Team Size: ${G.employees.filter(e=>e.active).length} employees</div>
+        <div>Final Culture Score: ${G.company.cultureScore}</div>
+        <div>Final Budget: $${G.company.budget.toLocaleString()}</div>
+      </div>
+      <button class="ff-btn primary" onclick="G.screen='TITLE';render()">▶ PLAY AGAIN</button>
+    </div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════
+// GAME ACTIONS
+// ═══════════════════════════════════════════════════
+
+function startNewGame(){
+  const pn=document.getElementById('pName')?.value||'Alex';
+  const cn=document.getElementById('cName')?.value||'TechVenture';
+  initGame(cn,pn);
+}
+
+function assignKPI(empId,kpiIdx){
+  const emp=getEmployee(empId);
+  if(!emp) return;
+  emp.kpi=ROLES[emp.role].kpis[kpiIdx];
+  emp.kpiProgress=0;
+  emp.kpiMet=false;
+  emp.history.push(`Q${G.quarter}Y${G.year}: KPI — "${emp.kpi.name}"`);
+  G.selectedEmployee=null;
+  renderAssignKPIs();
+}
+
+function estimateKPI(emp){
+  let c=50+(emp.stats.skill-5)*5+(emp.stats.morale-5)*3-(emp.stats.stress-3)*4-emp.burnout*.3;
+  if(emp.traits.includes('hardworker')) c+=10;
+  if(emp.traits.includes('slacker')) c-=10;
+  return Math.max(5,Math.min(95,Math.round(c)));
+}
+
+function advanceQuarter(){
+  simulateQuarter();
+  if(G.eventQueue.length>0){
+    G.currentEvent=G.eventQueue.shift();
+    G.screen='EVENT';
+  } else {
+    G.screen='QUARTER_END';
+  }
+  render();
+}
+
+function makeChoice(idx){
+  const event=G.currentEvent;
+  if(!event) return;
+  const emp=G.employees.find(e=>e.id===event.employeeId);
+  const target=G.employees.find(e=>e.id===event.targetId);
+  const choice=event.choices[idx];
+  if(!choice||!emp){resolveNextEvent();return;}
+
+  const result=choice.fx(emp,target);
+  emp.history.push(`Q${G.quarter}Y${G.year}: ${event.title} → ${choice.text}`);
+  G.quarterLog.push({type:result.t==='positive'?'success':result.t==='negative'?'fail':'info',text:result.d});
+
+  // Show result then continue
+  const cb=document.querySelector('.choices-box');
+  if(cb){
+    cb.innerHTML=`
+      <div class="result-display ${result.t}">
+        <div class="result-icon">${result.t==='positive'?'✓':result.t==='negative'?'✗':'~'}</div>
+        <div class="result-text">${result.d}</div>
+        <button class="ff-btn small" onclick="resolveNextEvent()">CONTINUE ▶</button>
+      </div>`;
+  }
+
+  // Check if anyone left mid-event
+  checkGameState();
+}
+
+function resolveNextEvent(){
+  if(G.eventQueue.length>0){
+    G.currentEvent=G.eventQueue.shift();
+    render();
+  } else {
+    G.currentEvent=null;
+    G.screen='QUARTER_END';
+    render();
+  }
+  checkGameState();
+}
+
+function nextQuarter(){
+  if(checkWin()){G.screen='VICTORY';render();return;}
+  if(checkLose()){G.screen='GAME_OVER';render();return;}
+
+  G.quarter++;
+  if(G.quarter>4){G.quarter=1;G.year++;}
+  G.kpisAssigned=false;
+  G.quarterSimulated=false;
+  G.currentEvent=null;
+  G.employees.filter(e=>e.active).forEach(emp=>{emp.kpi=null;emp.kpiProgress=0;emp.kpiMet=false;});
+  updateCompanyLevel();
+  saveGame();
+  G.screen='DASHBOARD';
+  render();
+}
+
+function promoteEmployee(id){
+  const emp=getEmployee(id);
+  if(!emp||emp.level>=5) return;
+  emp.level++;
+  emp.title=ROLES[emp.role].titles[emp.level-1];
+  emp.salary=Math.floor(emp.salary*1.15);
+  emp.stats.skill=clamp(emp.stats.skill+1,1,10);
+  emp.stats.morale=clamp(emp.stats.morale+2,1,10);
+  emp.history.push(`Q${G.quarter}Y${G.year}: Promoted to ${emp.title}`);
+  G.screen='ROSTER';
+  render();
+}
+
+function confirmFire(id){
+  const emp=getEmployee(id);
+  if(!emp) return;
+  if(confirm(`Let ${emp.name} go? (-5 culture, team morale -1)`)){
+    emp.active=false;
+    G.company.cultureScore=clamp(G.company.cultureScore-5,0,100);
+    G.employees.filter(e=>e.active).forEach(e=>e.stats.morale=clamp(e.stats.morale-1,1,10));
+    G.screen='ROSTER';
+    render();
+  }
+}
+
+function openHire(){G.hirePool=genPool();G.screen='HIRE';render();}
+
+function genPool(){
+  const roles=Object.keys(ROLES);
+  return Array.from({length:4},()=>{
+    const role=rnd(roles);
+    const level=Math.min(G.company.companyLevel,ri(1,2));
+    return generateEmployee(role,level);
+  });
+}
+
+function hireCandidate(idx){
+  const c=G.hirePool[idx];
+  if(!c) return;
+  const cost=Math.floor(c.salary/4);
+  if(G.company.budget<cost){alert('Insufficient budget!');return;}
+  G.company.budget-=cost;
+  c.history=[`Joined ${G.company.name} in Q${G.quarter} Y${G.year}`];
+  G.employees.push(c);
+  G.hirePool.splice(idx,1);
+  G.hirePool.push(generateEmployee(rnd(Object.keys(ROLES)),1));
+  G.peakTeamSize=Math.max(G.peakTeamSize||0,G.employees.filter(e=>e.active).length);
+  renderHire();
+}
+
+function checkWin(){
+  return G.year>=5&&G.quarter>=4&&G.company.totalRevenue>=2000000&&G.company.cultureScore>=50;
+}
+
+function checkLose(){
+  const active=G.employees.filter(e=>e.active);
+  if(G.company.budget<=0){G.gameOverReason='The company ran out of money. Investors pulled the plug.';return true;}
+  if(G.company.cultureScore<=5){G.gameOverReason='Company culture collapsed. The entire team resigned.';return true;}
+  if(active.length<2){G.gameOverReason='Almost everyone quit. The company folded.';return true;}
+  return false;
+}
+
+function checkGameState(){
+  if(checkLose()&&G.screen!=='GAME_OVER'){setTimeout(()=>{G.screen='GAME_OVER';render();},300);}
+}
+
+function updateCompanyLevel(){
+  const n=G.employees.filter(e=>e.active).length;
+  if(n>=20&&G.company.totalRevenue>=5000000) G.company.companyLevel=4;
+  else if(n>=10&&G.company.totalRevenue>=1000000) G.company.companyLevel=3;
+  else if(n>=5&&G.company.totalRevenue>=250000) G.company.companyLevel=2;
+  else G.company.companyLevel=1;
+}
+
+function getCompanyLevel(){
+  return['','STARTUP','GROWTH STAGE','SCALE-UP','ENTERPRISE'][G.company.companyLevel];
+}
+
+function fmt(n){
+  if(Math.abs(n)>=1000000) return (n/1000000).toFixed(1)+'M';
+  if(Math.abs(n)>=1000) return (n/1000).toFixed(0)+'K';
+  return n.toString();
+}
+
+function saveGame(){
+  try{localStorage.setItem('kpiquest_save',JSON.stringify(G));}catch(e){}
+}
+
+function loadGame(){
+  try{
+    const s=localStorage.getItem('kpiquest_save');
+    if(s){G=JSON.parse(s);render();}
+    else alert('No save data found!');
+  }catch(e){alert('Could not load save.');}
+}
+
+// ── Keyboard support ──
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    if(G.screen==='EMPLOYEE'){G.screen='ROSTER';render();}
+    else if(G.screen==='ROSTER'||G.screen==='HIRE'){G.screen='DASHBOARD';render();}
+    else if(G.screen==='ASSIGN_KPIS'){if(G.selectedEmployee){G.selectedEmployee=null;renderAssignKPIs();}else{G.screen='DASHBOARD';render();}}
+  }
+});
+
+// Auto-save every 60s
+setInterval(()=>{if(G.screen!=='TITLE'&&G.screen!=='SETUP')saveGame();},60000);
+
+// ── BOOT ──
+render();
+</script>
+</body>
+</html>
